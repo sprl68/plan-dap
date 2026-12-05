@@ -190,6 +190,10 @@ button.ck.is-checked .ck-title{ color:var(--ink-2); }
 .xfoto-row{ display:flex; gap:12px; align-items:center; }
 .xfoto-side{ display:flex; flex-direction:column; gap:6px; align-items:flex-start; min-width:0; flex:1; }
 .xfoto-side .hint{ font-size:13px; }
+#skip-fuera:empty{ display:none; }
+.xform.is-embedded{ padding:12px; }
+.xform.is-embedded .xform-t, .xform.is-embedded .xform-actions, .xform.is-embedded #x-motivos-fld{ display:none; }
+.xform.is-embedded #x-foto-btn{ min-height:44px; font-size:15px; padding:0 16px; }
 .kbar{ display:flex; height:10px; border-radius:99px; background:var(--sunken); overflow:hidden; position:relative; }
 .kbar i{ display:block; height:100%; }
 .kbar em{ position:absolute; top:0; bottom:0; width:2px; background:var(--ink); }
@@ -508,7 +512,7 @@ button.ck.is-checked .ck-title{ color:var(--ink-2); }
           <label class="fld" for="x-kcal"><span>Calorías <small>aprox.</small></span><input id="x-kcal" type="number" inputmode="numeric" min="0" max="9999" step="10" placeholder="Ej. 250"></label>
           <div class="fld"><span>Almidón</span><button type="button" class="chip" id="x-almidon" data-act="x-almidon" aria-pressed="false">Lleva</button></div>
         </div>
-        <div class="fld"><span>Por qué <small>opcional</small></span><div class="chips" id="x-motivos"></div></div>
+        <div class="fld" id="x-motivos-fld"><span>Por qué <small>opcional</small></span><div class="chips" id="x-motivos"></div></div>
         <label class="fld" for="x-nota"><span>Nota <small>opcional</small></span><input id="x-nota" type="text" maxlength="160" placeholder="Algo que quieras que sepa tu Dra." autocomplete="off"></label>
         <div class="xform-actions">
           <button class="btn btn-primary" data-act="x-save">Guardar</button>
@@ -739,10 +743,10 @@ button.ck.is-checked .ck-title{ color:var(--ink-2); }
       <label class="fld" for="skip-que"><span>¿Qué comiste?</span><input id="skip-que" type="text" maxlength="80" placeholder="Ej. filete de res, pescado" autocomplete="off"></label>
       <label class="fld" for="skip-cuanto"><span>Cuánto <small>opcional</small></span><input id="skip-cuanto" type="text" maxlength="40" placeholder="Ej. 150 g" autocomplete="off"></label>
     </div>
-    <label class="fld" for="skip-nota"><span>Nota <small>opcional</small></span><input id="skip-nota" type="text" maxlength="120" placeholder="Ej. boda, comida de trabajo" autocomplete="off"></label>
+    <div id="skip-fuera"></div>
+    <label class="fld" id="skip-nota-fld" for="skip-nota"><span>Nota <small>opcional</small></span><input id="skip-nota" type="text" maxlength="120" placeholder="Ej. boda, comida de trabajo" autocomplete="off"></label>
     <div class="xform-actions">
       <button class="btn btn-primary" data-act="skip-save">Guardar</button>
-      <button class="btn btn-soft" id="skip-anotar" data-act="skip-save-anotar" hidden>Guardar y anotar lo que comí</button>
       <button class="btn btn-ghost" data-act="skip-cancel">Cancelar</button>
       <button class="btn btn-danger" id="skip-clear" data-act="skip-clear" hidden>Borrar</button>
     </div>
@@ -989,8 +993,8 @@ const QUICK = [
 ];
 const SUGG = ['pollo', 'atún', 'huevo', 'queso', 'café', 'cebolla', 'tamari', 'aguacate'];
 const MOTIVOS = ['Hambre', 'Antojo', 'Evento social', 'Sin otra opción', 'Otro'];
-const OMIT = { animal:'Proteína animal en su lugar', sinhambre:'No tenía hambre', otro:'Otro motivo' };
-const OMIT_CHIP = { animal:'Comí proteína animal', sinhambre:'No tenía hambre', otro:'Otro motivo' };
+const OMIT = { animal:'Proteína animal en su lugar', fuera:'Comí fuera de la dieta', sinhambre:'No tenía hambre', otro:'Otro motivo' };
+const OMIT_CHIP = { animal:'Comí proteína animal', fuera:'Fuera de dieta', sinhambre:'No tenía hambre' };
 const DEFAULT_PACIENTE = '';
 const WA_LINK = 'https://wa.me/525540556557';
 const JSPDF_URL = 'vendor/jspdf.umd.min.js';
@@ -1060,6 +1064,7 @@ function omitDesc(o){
   o = o || {};
   if (o.motivo === 'animal') return 'proteína animal' + (o.que ? ': ' + o.que : '') + (o.cuanto ? ' (' + o.cuanto + ')' : '');
   if (o.motivo === 'sinhambre') return 'sin hambre';
+  if (o.motivo === 'fuera') return 'fuera de la dieta';
   return 'otro motivo';
 }
 
@@ -1121,7 +1126,7 @@ function normalizeDay(raw, key){
       if (!tt.hecho && !tt.animal && t.omitida){
         const o = (t.omision && typeof t.omision === 'object') ? t.omision : {};
         tt.omitida = true;
-        tt.omision = { motivo: OMIT[o.motivo] ? o.motivo : 'otro', que: str(o.que, 80), cuanto: str(o.cuanto, 40), nota: str(o.nota, 120) };
+        tt.omision = { motivo: OMIT[o.motivo] ? o.motivo : 'otro', que: str(o.que, 80), cuanto: str(o.cuanto, 40), nota: str(o.nota, 120), extraId: str(o.extraId, 40) };
       }
     }
   });
@@ -1622,7 +1627,8 @@ function renderMotivos(){ $('#x-motivos').innerHTML = MOTIVOS.map(m => `<button 
 function openXForm(opts){
   opts = opts || {};
   if (opts.today && !isToday()) goToDay(todayKey());
-  if (activeTab !== 'hoy') showTab('hoy', false);
+  if (activeTab !== 'hoy' && !opts.embed) showTab('hoy', false);
+  if (opts.embed){ const f = $('#xform'); $('#skip-fuera').appendChild(f); f.classList.add('is-embedded'); xEmbedded = true; }
   const x = opts.id ? day.extras.find(e => e.id === opts.id) : null;
   xEditing = x ? x.id : null;
   xDraft = { id: x ? x.id : newId(), fecha: day.fecha }; xFoto = null;
@@ -1638,10 +1644,14 @@ function openXForm(opts){
   { const t = x && x.thumb ? x.thumb : ''; showFormThumb(t); $('#x-foto-row').hidden = !(CAN_PHOTO || t); $('#x-foto-btn').hidden = !CAN_PHOTO; setFotoSt(''); }
   const del = $('#x-del'); del.hidden = !x; del.textContent = 'Borrar'; xDelArmed = 0;
   $('#xform-t').textContent = x ? 'Editar registro' : (opts.fromSkip ? 'Lo que comiste · ' + tomaDef(opts.fromSkip).nombre + ' ' + config.horas[opts.fromSkip] : 'Anotar algo fuera del plan');
-  $('#xform').hidden = false; $('#xadd').hidden = true;
-  setTimeout(() => { $('#xform').scrollIntoView({ block:'center', behavior:'smooth' }); }, 40);
+  if (xEmbedded && CAN_PHOTO && !(x && x.thumb)) setFotoSt('Tómale foto y el resto se llena solo.');
+  $('#xform').hidden = false; if (!xEmbedded) $('#xadd').hidden = true;
+  if (!xEmbedded) setTimeout(() => { $('#xform').scrollIntoView({ block:'center', behavior:'smooth' }); }, 40);
 }
-function closeXForm(){ const f = $('#xform'); if (f) f.hidden = true; const a = $('#xadd'); if (a) a.hidden = false; xEditing = null; xFoto = null; }
+function closeXForm(){
+  const f = $('#xform'); if (f) f.hidden = true; const a = $('#xadd'); if (a) a.hidden = false; xEditing = null; xFoto = null;
+  if (xEmbedded && f){ f.classList.remove('is-embedded'); $('#xcard').insertBefore(f, $('#xadd')); xEmbedded = false; }
+}
 function saveX(){
   const que = $('#x-que').value.trim().slice(0, 120) || (xFoto ? FOTO_PLACEHOLDER : '');
   if (!que){ toast('Escribe qué fue o toma una foto'); $('#x-que').focus(); return; }
@@ -1651,9 +1661,10 @@ function saveX(){
   const editing = !!xEditing;
   if (editing){ const i = day.extras.findIndex(e => e.id === xEditing); if (i >= 0) day.extras[i] = item; else day.extras.push(item); }
   else { if (day.extras.length >= 40){ toast('Ya hay 40 registros en este día'); return; } day.extras.push(item); }
-  const queued = attachFormFoto(item);
+  const queued = attachFormFoto(item), emb = xEmbedded;
   closeXForm(); changed(); if (queued) processCola();
-  toast(editing ? 'Registro actualizado' : ((item.almidon && auxModeFor(day.fecha) === 'lipo' && !lipoCaps(day)) ? 'Anotado. Lleva almidón: si tomaste Lipo H, márcalo.' : 'Anotado para tu reporte'));
+  if (!emb) toast(editing ? 'Registro actualizado' : ((item.almidon && auxModeFor(day.fecha) === 'lipo' && !lipoCaps(day)) ? 'Anotado. Lleva almidón: si tomaste Lipo H, márcalo.' : 'Anotado para tu reporte'));
+  return item;
 }
 let xAlmidon = false;
 function renderAlmidon(){ const b = $('#x-almidon'); if (!b) return; b.classList.toggle('is-on', xAlmidon); b.setAttribute('aria-pressed', String(xAlmidon)); b.innerHTML = (xAlmidon ? ICON.check : '') + 'Lleva';
@@ -1796,7 +1807,7 @@ function applyFoto(it, r){
 }
 
 /* foto dentro de «Anotar algo fuera del plan» */
-let xFoto = null, xDraft = null, xSoft = { que:'', cuanto:'' };
+let xFoto = null, xDraft = null, xSoft = { que:'', cuanto:'' }, xEmbedded = false;
 function setFotoSt(t){ const s = $('#x-foto-st'); if (s) s.textContent = t; }
 function showFormThumb(t){ const th = $('#x-thumb'); if (!th) return; if (t){ th.src = t; th.hidden = false; } else { th.hidden = true; th.removeAttribute('src'); } const l = $('#x-foto-lbl'); if (l) l.textContent = t ? 'Cambiar foto' : 'Tomar foto'; }
 const formOpenFor = dr => !$('#xform').hidden && xDraft && dr && xDraft.id === dr.id;
@@ -1884,17 +1895,24 @@ async function iaSaveKey(btn){
 }
 
 /* ================= Sobres omitidos ================= */
-let skipFor = null, skipMotivo = '';
+let skipFor = null, skipMotivo = '', skipExtraId = '';
 function renderSkipMotivos(){
   $('#skip-motivos').innerHTML = Object.keys(OMIT_CHIP).map(k => `<button type="button" class="chip${skipMotivo === k ? ' is-on' : ''}" data-act="skip-motivo" data-v="${k}" aria-pressed="${skipMotivo === k}">${OMIT_CHIP[k]}</button>`).join('');
   $('#skip-animal').hidden = skipMotivo !== 'animal';
-  $('#skip-anotar').hidden = !skipMotivo || skipMotivo === 'sinhambre';
+  $('#skip-nota-fld').hidden = skipMotivo === 'fuera';
+  if (skipMotivo === 'fuera' && !xEmbedded && skipFor){
+    closeXForm();
+    const ex = skipExtraId && day.extras.find(e => e.id === skipExtraId);
+    openXForm({ embed:true, fromSkip:skipFor, id: ex ? ex.id : undefined, hora: isToday() ? minToHHMM(nowMin()) : config.horas[skipFor] });
+  }
+  if (skipMotivo !== 'fuera' && xEmbedded) closeXForm();
 }
 function openSkip(id){
   const t = tomaDef(id), st = day.tomas[id]; if (!t || !st) return;
   skipFor = id;
   const o = st.omitida && st.omision ? st.omision : null;
   skipMotivo = o ? o.motivo : '';
+  skipExtraId = o && o.extraId ? o.extraId : '';
   $('#skip-t').textContent = 'Me salté el sobre ' + (t.id === 'desayuno' ? 'del desayuno' : 'de la ' + t.nombre.toLowerCase()) + ' (' + config.horas[id] + ')';
   $('#skip-que').value = o ? o.que : '';
   $('#skip-cuanto').value = o ? o.cuanto : '';
@@ -1904,19 +1922,23 @@ function openSkip(id){
   $('#skip-bg').hidden = false; $('#skip-sheet').hidden = false;
   const first = $('#skip-motivos button'); if (first) first.focus({ preventScroll:true });
 }
-function closeSkip(){ const s = $('#skip-sheet'); if (s) s.hidden = true; const bg = $('#skip-bg'); if (bg) bg.hidden = true; skipFor = null; }
+function closeSkip(){ if (xEmbedded) closeXForm(); const s = $('#skip-sheet'); if (s) s.hidden = true; const bg = $('#skip-bg'); if (bg) bg.hidden = true; skipFor = null; }
 function saveSkip(){
   if (!skipFor) return;
   if (!skipMotivo){ toast('Elige por qué no lo tomaste'); return false; }
+  let extra = null;
+  if (skipMotivo === 'fuera'){ if (!xEmbedded) renderSkipMotivos(); extra = saveX(); if (!extra) return false; }
   const st = day.tomas[skipFor], t = tomaDef(skipFor);
   st.hecho = false; st.hora = null; st.animal = null; st.omitida = true;
   st.omision = {
     motivo: skipMotivo,
     que: skipMotivo === 'animal' ? $('#skip-que').value.trim().slice(0, 80) : '',
     cuanto: skipMotivo === 'animal' ? $('#skip-cuanto').value.trim().slice(0, 40) : '',
-    nota: $('#skip-nota').value.trim().slice(0, 120)
+    nota: skipMotivo === 'fuera' ? '' : $('#skip-nota').value.trim().slice(0, 120),
+    extraId: extra ? extra.id : ''
   };
-  closeSkip(); changed(); toast(t.nombre + ': sobre omitido');
+  const fuera = skipMotivo === 'fuera';
+  closeSkip(); changed(); toast(t.nombre + (fuera ? ': anotado como fuera de dieta' : ': sobre omitido'));
   return true;
 }
 
@@ -2116,7 +2138,7 @@ function computeReport(map, desde, hasta){
     productos: S(d => TOMA_IDS.filter(id => d.tomas[id].hecho && !d.tomas[id].animal).length),
     animales, animalDays: C(d => TOMA_IDS.some(id => d.tomas[id].animal)),
     animalComida: C(d => !!d.tomas.comida.animal), animalCena: C(d => !!d.tomas.cena.animal), animalDouble: C(d => TOMA_IDS.filter(id => d.tomas[id].animal).length > 1),
-    omit, omitAnimal: omit.filter(x => x.o.motivo === 'animal').length, omitHambre: omit.filter(x => x.o.motivo === 'sinhambre').length, omitOtro: omit.filter(x => x.o.motivo === 'otro').length,
+    omit, omitAnimal: omit.filter(x => x.o.motivo === 'animal').length, omitHambre: omit.filter(x => x.o.motivo === 'sinhambre').length, omitOtro: omit.filter(x => x.o.motivo === 'otro').length, omitFuera: omit.filter(x => x.o.motivo === 'fuera').length,
     supl: [S((d, k) => suplKeysFor(k).filter(x => d.supl[x]).length), S((d, k) => suplKeysFor(k).length)],
     hidro: [hs.filter(x => x.hecha).length, hs.length],
     aguaOk: C(d => d.agua >= 2000), aguaAvg: n ? S(d => d.agua) / n / 1000 : 0,
@@ -2148,7 +2170,7 @@ function summaryLines(R){
     ['Productos tomados', R.productos + (R.n ? ' · ' + fmt1(R.productos / R.n) + ' por día' : '')],
     ['Calorías (estimado)', 'promedio ' + fmtK(R.kcalAvg) + ' kcal al día · máximo ' + fmtK(R.kcalMax) + (R.kcalMeta ? ' · ' + plural(R.kcalOver, 'día', 'días') + ' arriba de la meta de ' + fmtK(R.kcalMeta) : '') + (R.kcalSin ? ' · ' + plural(R.kcalSin, 'registro', 'registros') + ' fuera del plan sin calorías' : '')],
     R.fases.has(2) ? ['Proteína animal', R.animalDays + ' de ' + R.n + ' días' + (R.animalComida || R.animalCena ? ' (' + [R.animalComida ? R.animalComida + ' en comida' : '', R.animalCena ? R.animalCena + ' en cena' : ''].filter(Boolean).join(' · ') + ')' : '') + (R.animalDouble ? ' · ' + plural(R.animalDouble, 'día', 'días') + ' con 2 veces' : '')] : null,
-    ['Sobres omitidos', R.omit.length ? R.omit.length + ' (' + [R.omitAnimal ? R.omitAnimal + ' por proteína animal' : '', R.omitHambre ? R.omitHambre + ' sin hambre' : '', R.omitOtro ? R.omitOtro + ' por otro motivo' : ''].filter(Boolean).join(' · ') + ')' : 'ninguno'],
+    ['Sobres omitidos', R.omit.length ? R.omit.length + ' (' + [R.omitAnimal ? R.omitAnimal + ' por proteína animal' : '', R.omitFuera ? R.omitFuera + ' por fuera de dieta' : '', R.omitHambre ? R.omitHambre + ' sin hambre' : '', R.omitOtro ? R.omitOtro + ' por otro motivo' : ''].filter(Boolean).join(' · ') + ')' : 'ninguno'],
     ['Suplementos', R.supl[0] + ' de ' + R.supl[1] + pct(R.supl[0], R.supl[1])],
     R.hidro[1] ? ['Hidroferol', R.hidro[0] + ' de ' + plural(R.hidro[1], 'dosis programada', 'dosis programadas')] : null,
     ['Agua (meta 2 L)', R.aguaOk + ' de ' + R.n + ' días · promedio ' + fmt1(R.aguaAvg) + ' L'],
@@ -2509,13 +2531,6 @@ function act(a, el){
     case 'skip-open': openSkip(id); break;
     case 'skip-cancel': closeSkip(); break;
     case 'skip-save': saveSkip(); break;
-    case 'skip-save-anotar': {
-      const tid = skipFor; if (!tid) break;
-      const sq = skipMotivo === 'animal' ? $('#skip-que').value.trim() : '', sc = skipMotivo === 'animal' ? $('#skip-cuanto').value.trim() : '';
-      if (!saveSkip()) break;
-      openXForm({ que: sq, cuanto: sc, hora: isToday() ? minToHHMM(nowMin()) : config.horas[tid], fromSkip: tid });
-      break;
-    }
     case 'skip-motivo': skipMotivo = el.dataset.v; renderSkipMotivos(); break;
     case 'skip-clear': { const st = skipFor && day.tomas[skipFor]; if (st){ st.omitida = false; st.omision = null; closeSkip(); changed(); toast('Omisión borrada'); } break; }
     case 'skip-clear-row': { const st = day.tomas[id]; if (st && st.omitida){ st.omitida = false; st.omision = null; changed(); toast('Omisión borrada'); } break; }
@@ -2574,7 +2589,7 @@ function wire(){
   $('#q').addEventListener('input', renderResults);
   $('#nota-dia').addEventListener('input', () => { clearTimeout(notaTimer); notaTimer = setTimeout(commitNota, 600); });
   $('#nota-dia').addEventListener('blur', commitNota);
-  $('#xform').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT'){ e.preventDefault(); saveX(); } });
+  $('#xform').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT'){ e.preventDefault(); e.stopPropagation(); if (xEmbedded) saveSkip(); else saveX(); } });
   $('#skip-sheet').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT'){ e.preventDefault(); saveSkip(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#skip-sheet').hidden) closeSkip(); });
   window.addEventListener('scroll', () => { $('#top').classList.toggle('is-scrolled', window.scrollY > 4); }, { passive:true });
