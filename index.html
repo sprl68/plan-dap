@@ -187,6 +187,9 @@ button.ck.is-checked .ck-title{ color:var(--ink-2); }
 .x-img{ flex:none; width:44px; height:44px; border-radius:10px; object-fit:cover; background:var(--sunken); }
 .x-thumb{ width:112px; height:112px; object-fit:cover; border-radius:14px; background:var(--sunken); }
 .x-busy{ color:var(--accent); font-weight:600; }
+.xfoto-row{ display:flex; gap:12px; align-items:center; }
+.xfoto-side{ display:flex; flex-direction:column; gap:6px; align-items:flex-start; min-width:0; flex:1; }
+.xfoto-side .hint{ font-size:13px; }
 .kbar{ display:flex; height:10px; border-radius:99px; background:var(--sunken); overflow:hidden; position:relative; }
 .kbar i{ display:block; height:100%; }
 .kbar em{ position:absolute; top:0; bottom:0; width:2px; background:var(--ink); }
@@ -489,7 +492,13 @@ button.ck.is-checked .ck-title{ color:var(--ink-2); }
       <div class="auxbox" id="auxbox"></div>
       <div class="xform" id="xform" hidden>
         <div class="xform-t" id="xform-t">Anotar algo fuera del plan</div>
-        <img id="x-thumb" class="x-thumb" alt="Foto de lo que comiste" hidden>
+        <div class="xfoto-row" id="x-foto-row" hidden>
+          <img id="x-thumb" class="x-thumb" alt="Foto de lo que comiste" hidden>
+          <div class="xfoto-side">
+            <label class="btn btn-line btn-small" id="x-foto-btn" for="x-foto-file"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10.5H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span id="x-foto-lbl">Tomar foto</span><input type="file" id="x-foto-file" accept="image/*" hidden></label>
+            <span class="hint" id="x-foto-st" aria-live="polite"></span>
+          </div>
+        </div>
         <label class="fld" for="x-que"><span>Qué fue</span><input id="x-que" type="text" maxlength="120" placeholder="Ej. 1 tortilla, 1 cerveza, fruta" autocomplete="off"></label>
         <div class="fld-row">
           <label class="fld" for="x-cuanto"><span>Cuánto <small>opcional</small></span><input id="x-cuanto" type="text" maxlength="60" placeholder="Ej. 2 piezas" autocomplete="off"></label>
@@ -733,6 +742,7 @@ button.ck.is-checked .ck-title{ color:var(--ink-2); }
     <label class="fld" for="skip-nota"><span>Nota <small>opcional</small></span><input id="skip-nota" type="text" maxlength="120" placeholder="Ej. boda, comida de trabajo" autocomplete="off"></label>
     <div class="xform-actions">
       <button class="btn btn-primary" data-act="skip-save">Guardar</button>
+      <button class="btn btn-soft" id="skip-anotar" data-act="skip-save-anotar" hidden>Guardar y anotar lo que comí</button>
       <button class="btn btn-ghost" data-act="skip-cancel">Cancelar</button>
       <button class="btn btn-danger" id="skip-clear" data-act="skip-clear" hidden>Borrar</button>
     </div>
@@ -1615,31 +1625,35 @@ function openXForm(opts){
   if (activeTab !== 'hoy') showTab('hoy', false);
   const x = opts.id ? day.extras.find(e => e.id === opts.id) : null;
   xEditing = x ? x.id : null;
+  xDraft = { id: x ? x.id : newId(), fecha: day.fecha }; xFoto = null;
+  xSoft = opts.fromSkip ? { que: opts.que || '', cuanto: opts.cuanto || '' } : { que:'', cuanto:'' };
   $('#x-que').value = x ? x.que : (opts.que || '');
-  $('#x-cuanto').value = x ? x.cuanto : '';
-  $('#x-hora').value = x ? x.hora : (isToday() ? minToHHMM(nowMin()) : '');
+  $('#x-cuanto').value = x ? x.cuanto : (opts.cuanto || '');
+  $('#x-hora').value = x ? x.hora : (opts.hora || (isToday() ? minToHHMM(nowMin()) : ''));
   $('#x-nota').value = x ? x.nota : '';
   xMotivo = x ? x.motivo : '';
   renderMotivos();
   $('#x-kcal').value = x && x.kcal ? x.kcal : '';
   xAlmidon = x ? !!x.almidon : false; renderAlmidon();
-  { const th = $('#x-thumb'); if (x && x.thumb){ th.src = x.thumb; th.hidden = false; } else { th.hidden = true; th.removeAttribute('src'); } }
+  { const t = x && x.thumb ? x.thumb : ''; showFormThumb(t); $('#x-foto-row').hidden = !(CAN_PHOTO || t); $('#x-foto-btn').hidden = !CAN_PHOTO; setFotoSt(''); }
   const del = $('#x-del'); del.hidden = !x; del.textContent = 'Borrar'; xDelArmed = 0;
-  $('#xform-t').textContent = x ? 'Editar registro' : 'Anotar algo fuera del plan';
+  $('#xform-t').textContent = x ? 'Editar registro' : (opts.fromSkip ? 'Lo que comiste · ' + tomaDef(opts.fromSkip).nombre + ' ' + config.horas[opts.fromSkip] : 'Anotar algo fuera del plan');
   $('#xform').hidden = false; $('#xadd').hidden = true;
   setTimeout(() => { $('#xform').scrollIntoView({ block:'center', behavior:'smooth' }); }, 40);
 }
-function closeXForm(){ const f = $('#xform'); if (f) f.hidden = true; const a = $('#xadd'); if (a) a.hidden = false; xEditing = null; }
+function closeXForm(){ const f = $('#xform'); if (f) f.hidden = true; const a = $('#xadd'); if (a) a.hidden = false; xEditing = null; xFoto = null; }
 function saveX(){
-  const que = $('#x-que').value.trim().slice(0, 120);
-  if (!que){ toast('Escribe qué fue'); $('#x-que').focus(); return; }
+  const que = $('#x-que').value.trim().slice(0, 120) || (xFoto ? FOTO_PLACEHOLDER : '');
+  if (!que){ toast('Escribe qué fue o toma una foto'); $('#x-que').focus(); return; }
   const hora = $('#x-hora').value;
   const prev = xEditing ? day.extras.find(e => e.id === xEditing) : null;
-  const item = Object.assign({ kcal:null, almidon:false, thumb:'', fotoEstado:'', macros:null, confianza:'' }, prev || {}, { id: xEditing || newId(), que, cuanto: $('#x-cuanto').value.trim().slice(0, 60), hora: /^\d{2}:\d{2}$/.test(hora) ? hora : '', motivo: xMotivo, nota: $('#x-nota').value.trim().slice(0, 160), kcal: posInt($('#x-kcal').value, 9999), almidon: xAlmidon });
+  const item = Object.assign({ kcal:null, almidon:false, thumb:'', fotoEstado:'', macros:null, confianza:'' }, prev || {}, { id: xEditing || (xDraft && xDraft.id) || newId(), que, cuanto: $('#x-cuanto').value.trim().slice(0, 60), hora: /^\d{2}:\d{2}$/.test(hora) ? hora : '', motivo: xMotivo, nota: $('#x-nota').value.trim().slice(0, 160), kcal: posInt($('#x-kcal').value, 9999), almidon: xAlmidon });
   const editing = !!xEditing;
   if (editing){ const i = day.extras.findIndex(e => e.id === xEditing); if (i >= 0) day.extras[i] = item; else day.extras.push(item); }
   else { if (day.extras.length >= 40){ toast('Ya hay 40 registros en este día'); return; } day.extras.push(item); }
-  closeXForm(); changed(); toast(editing ? 'Registro actualizado' : ((item.almidon && auxModeFor(day.fecha) === 'lipo' && !lipoCaps(day)) ? 'Anotado. Lleva almidón: si tomaste Lipo H, márcalo.' : 'Anotado para tu reporte'));
+  const queued = attachFormFoto(item);
+  closeXForm(); changed(); if (queued) processCola();
+  toast(editing ? 'Registro actualizado' : ((item.almidon && auxModeFor(day.fecha) === 'lipo' && !lipoCaps(day)) ? 'Anotado. Lleva almidón: si tomaste Lipo H, márcalo.' : 'Anotado para tu reporte'));
 }
 let xAlmidon = false;
 function renderAlmidon(){ const b = $('#x-almidon'); if (!b) return; b.classList.toggle('is-on', xAlmidon); b.setAttribute('aria-pressed', String(xAlmidon)); b.innerHTML = (xAlmidon ? ICON.check : '') + 'Lleva';
@@ -1780,6 +1794,53 @@ function applyFoto(it, r){
   const x = patchExtra(it.fecha, it.id, patch); if (!x) return;
   toast('Listo: ' + x.que + (x.kcal ? ' · ~' + fmtK(x.kcal) + ' kcal' : '') + (x.almidon ? '. Lleva almidón: Lipo H va 15 a 30 min antes.' : '') + ' Tócalo para corregir.');
 }
+
+/* foto dentro de «Anotar algo fuera del plan» */
+let xFoto = null, xDraft = null, xSoft = { que:'', cuanto:'' };
+function setFotoSt(t){ const s = $('#x-foto-st'); if (s) s.textContent = t; }
+function showFormThumb(t){ const th = $('#x-thumb'); if (!th) return; if (t){ th.src = t; th.hidden = false; } else { th.hidden = true; th.removeAttribute('src'); } const l = $('#x-foto-lbl'); if (l) l.textContent = t ? 'Cambiar foto' : 'Tomar foto'; }
+const formOpenFor = dr => !$('#xform').hidden && xDraft && dr && xDraft.id === dr.id;
+function fillFormFromFoto(r){
+  const q = $('#x-que'), c = $('#x-cuanto'), k = $('#x-kcal'), n = $('#x-nota');
+  if (!q.value.trim() || (xSoft.que && q.value.trim() === xSoft.que)) q.value = str(r.platillo, 120) || q.value;
+  if (!c.value.trim() || (xSoft.cuanto && c.value.trim() === xSoft.cuanto)) c.value = str(r.porcion, 60) || c.value;
+  if (!k.value.trim()){ const v = posInt(r.kcal, 9999); if (v) k.value = v; }
+  if (r.almidon && !xAlmidon){ xAlmidon = true; renderAlmidon(); }
+  if (!n.value.trim()) n.value = [r.confianza === 'baja' ? 'Estimación poco segura' : '', str(r.nota, 110), r.almidon && r.fuentes_almidon ? 'Almidón: ' + str(r.fuentes_almidon, 50) : ''].map(s => String(s).replace(/[.\s]+$/, '')).filter(Boolean).join('. ').slice(0, 160);
+}
+async function onFormFoto(file){
+  if (!file || !CAN_PHOTO || !xDraft) return;
+  let im; try { im = await loadImg(file); } catch (e){ toast('No pude abrir esa foto. Prueba con otra.'); return; }
+  const big = jpegOf(im, 1024, 0.8, false), mine = { b64: big.slice(big.indexOf(',') + 1), thumb: jpegOf(im, 112, 0.7, true), estado:'nueva', res:null };
+  const dr = xDraft; xFoto = mine; showFormThumb(mine.thumb);
+  const ia = iaCfg();
+  if (!ia.key){ setFotoSt('Se guarda con el registro. Para que se reconozca sola, pon tu clave en Plan → Foto de comida.'); return; }
+  if (navigator.onLine === false){ setFotoSt('Sin internet: puedes guardar ya y se analiza al volver la conexión.'); return; }
+  mine.estado = 'analizando'; setFotoSt('Analizando la foto…'); analyzing.add(dr.id);
+  try {
+    const r = await iaFoto(mine.b64, ia);
+    analyzing.delete(dr.id);
+    if (xFoto === mine && formOpenFor(dr)){ fillFormFromFoto(r); mine.estado = 'lista'; mine.res = r; setFotoSt('Listo. Revisa y guarda.'); return; }
+    const saved = findExtra(dr.fecha, dr.id);
+    if (saved && saved.fotoEstado === 'espera' && saved.thumb === mine.thumb){ await colaDel(dr.id); applyFoto({ fecha: dr.fecha, id: dr.id }, r); }
+  } catch (e){
+    analyzing.delete(dr.id);
+    const s = e && e.status;
+    if (xFoto === mine && formOpenFor(dr)){
+      if (s === 400 || s === 422){ mine.estado = 'fallida'; setFotoSt('No la pude reconocer: escribe qué fue.'); }
+      else { mine.estado = 'nueva'; setFotoSt(s === 401 || s === 403 ? 'Tu clave no funcionó; revísala en Plan. La foto se guarda con el registro.' : 'No se pudo analizar ahora; se intentará después. Puedes guardar.'); }
+    } else if (findExtra(dr.fecha, dr.id)) processCola();
+  }
+}
+function attachFormFoto(item){
+  const f = xFoto; if (!f) return false;
+  item.thumb = f.thumb;
+  if (f.estado === 'lista'){ const r = f.res || {}; item.fotoEstado = ''; item.confianza = ['alta', 'media', 'baja'].indexOf(r.confianza) >= 0 ? r.confianza : ''; item.macros = { c: posInt(r.carbohidratos_g, 999), p: posInt(r.proteina_g, 999), g: posInt(r.grasa_g, 999) }; return false; }
+  if (f.estado === 'fallida'){ item.fotoEstado = 'error'; return false; }
+  item.fotoEstado = 'espera';
+  colaPut({ id: item.id, fecha: day.fecha, b64: f.b64, creado: Date.now() });
+  return true;
+}
 let colaBusy = false;
 async function processCola(){
   if (!CAN_PHOTO || colaBusy) return;
@@ -1789,6 +1850,7 @@ async function processCola(){
   try {
     const items = await colaAll();
     for (const it of items){
+      if (analyzing.has(it.id)) continue;
       if (!findExtra(it.fecha, it.id)){ await colaDel(it.id); continue; }
       analyzing.add(it.id); renderExtras(); renderCounters();
       try {
@@ -1826,6 +1888,7 @@ let skipFor = null, skipMotivo = '';
 function renderSkipMotivos(){
   $('#skip-motivos').innerHTML = Object.keys(OMIT_CHIP).map(k => `<button type="button" class="chip${skipMotivo === k ? ' is-on' : ''}" data-act="skip-motivo" data-v="${k}" aria-pressed="${skipMotivo === k}">${OMIT_CHIP[k]}</button>`).join('');
   $('#skip-animal').hidden = skipMotivo !== 'animal';
+  $('#skip-anotar').hidden = !skipMotivo || skipMotivo === 'sinhambre';
 }
 function openSkip(id){
   const t = tomaDef(id), st = day.tomas[id]; if (!t || !st) return;
@@ -1844,7 +1907,7 @@ function openSkip(id){
 function closeSkip(){ const s = $('#skip-sheet'); if (s) s.hidden = true; const bg = $('#skip-bg'); if (bg) bg.hidden = true; skipFor = null; }
 function saveSkip(){
   if (!skipFor) return;
-  if (!skipMotivo){ toast('Elige por qué no lo tomaste'); return; }
+  if (!skipMotivo){ toast('Elige por qué no lo tomaste'); return false; }
   const st = day.tomas[skipFor], t = tomaDef(skipFor);
   st.hecho = false; st.hora = null; st.animal = null; st.omitida = true;
   st.omision = {
@@ -1854,6 +1917,7 @@ function saveSkip(){
     nota: $('#skip-nota').value.trim().slice(0, 120)
   };
   closeSkip(); changed(); toast(t.nombre + ': sobre omitido');
+  return true;
 }
 
 /* ================= Tengo hambre ================= */
@@ -2445,6 +2509,13 @@ function act(a, el){
     case 'skip-open': openSkip(id); break;
     case 'skip-cancel': closeSkip(); break;
     case 'skip-save': saveSkip(); break;
+    case 'skip-save-anotar': {
+      const tid = skipFor; if (!tid) break;
+      const sq = skipMotivo === 'animal' ? $('#skip-que').value.trim() : '', sc = skipMotivo === 'animal' ? $('#skip-cuanto').value.trim() : '';
+      if (!saveSkip()) break;
+      openXForm({ que: sq, cuanto: sc, hora: isToday() ? minToHHMM(nowMin()) : config.horas[tid], fromSkip: tid });
+      break;
+    }
     case 'skip-motivo': skipMotivo = el.dataset.v; renderSkipMotivos(); break;
     case 'skip-clear': { const st = skipFor && day.tomas[skipFor]; if (st){ st.omitida = false; st.omision = null; closeSkip(); changed(); toast('Omisión borrada'); } break; }
     case 'skip-clear-row': { const st = day.tomas[id]; if (st && st.omitida){ st.omitida = false; st.omision = null; changed(); toast('Omisión borrada'); } break; }
@@ -2491,6 +2562,7 @@ function wire(){
     if (t.id === 'hidro-inicio' && isKey(t.value)){ setHidroInicio(t.value); renderAll(); renderPlan(true); }
     if (t.id === 'kcal-prod'){ const v = posInt(t.value, 400); config.kcalProducto = v && v >= 40 ? v : 90; saveConfig(); renderAll(); renderPlan(true); }
     if (t.id === 'kcal-meta'){ const v = posInt(t.value, 5000); config.kcalMeta = v && v >= 800 ? v : null; saveConfig(); renderAll(); renderPlan(true); }
+    if (t.id === 'x-foto-file'){ const f = t.files && t.files[0]; t.value = ''; onFormFoto(f); }
     if (t.id === 'foto-file'){ const f = t.files && t.files[0]; t.value = ''; onFoto(f); }
     if (t.id === 'paciente'){ config.paciente = str(t.value, 80) || DEFAULT_PACIENTE; saveConfig(); renderPlan(true); }
     if (t.id === 'bk-file'){ const f = t.files && t.files[0]; t.value = ''; importBackup(f); }
