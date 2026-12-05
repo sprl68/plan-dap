@@ -1,5 +1,5 @@
-/* Mi plan DAP · service worker · build b03ec6e8da */
-const CACHE = 'plan-dap-b03ec6e8da';
+/* Mi plan DAP · service worker · build ebe922fa2b */
+const CACHE = 'plan-dap-ebe922fa2b';
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./vendor/jspdf.umd.min.js", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./fonts/bricolage-grotesque-latin-wght-normal.woff2", "./fonts/figtree-latin-wght-normal.woff2"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

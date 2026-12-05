@@ -181,6 +181,20 @@ button.ck.is-checked .ck-title{ color:var(--ink-2); }
 .aux-meal{ font-size:14px; font-weight:600; }
 .aux-row .chips{ margin-top:0; }
 .aux-warn{ margin:0; font-size:13px; color:var(--warn); font-weight:600; }
+.auxbox:empty{ display:none; }
+.xbtns{ display:flex; gap:8px; flex-wrap:wrap; }
+.xbtns .btn{ flex:1 1 auto; }
+.x-img{ flex:none; width:44px; height:44px; border-radius:10px; object-fit:cover; background:var(--sunken); }
+.x-thumb{ width:112px; height:112px; object-fit:cover; border-radius:14px; background:var(--sunken); }
+.x-busy{ color:var(--accent); font-weight:600; }
+.kbar{ display:flex; height:10px; border-radius:99px; background:var(--sunken); overflow:hidden; position:relative; }
+.kbar i{ display:block; height:100%; }
+.kbar em{ position:absolute; top:0; bottom:0; width:2px; background:var(--ink); }
+.klegend{ display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12.5px; color:var(--ink-2); font-variant-numeric:tabular-nums; }
+.klegend b{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; }
+.ctr.kcal.is-bad .ctr-note{ color:var(--bad); font-weight:600; }
+.field select{ font:inherit; font-size:16px; min-height:42px; padding:0 10px; border-radius:10px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); max-width:62%; }
+.field small{ font-weight:500; color:var(--ink-3); }
 
 /* Product chips */
 .chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
@@ -475,10 +489,15 @@ button.ck.is-checked .ck-title{ color:var(--ink-2); }
       <div class="auxbox" id="auxbox"></div>
       <div class="xform" id="xform" hidden>
         <div class="xform-t" id="xform-t">Anotar algo fuera del plan</div>
+        <img id="x-thumb" class="x-thumb" alt="Foto de lo que comiste" hidden>
         <label class="fld" for="x-que"><span>Qué fue</span><input id="x-que" type="text" maxlength="120" placeholder="Ej. 1 tortilla, 1 cerveza, fruta" autocomplete="off"></label>
         <div class="fld-row">
           <label class="fld" for="x-cuanto"><span>Cuánto <small>opcional</small></span><input id="x-cuanto" type="text" maxlength="60" placeholder="Ej. 2 piezas" autocomplete="off"></label>
           <label class="fld" for="x-hora"><span>Hora</span><input id="x-hora" type="time"></label>
+        </div>
+        <div class="fld-row">
+          <label class="fld" for="x-kcal"><span>Calorías <small>aprox.</small></span><input id="x-kcal" type="number" inputmode="numeric" min="0" max="9999" step="10" placeholder="Ej. 250"></label>
+          <div class="fld"><span>Almidón</span><button type="button" class="chip" id="x-almidon" data-act="x-almidon" aria-pressed="false">Lleva</button></div>
         </div>
         <div class="fld"><span>Por qué <small>opcional</small></span><div class="chips" id="x-motivos"></div></div>
         <label class="fld" for="x-nota"><span>Nota <small>opcional</small></span><input id="x-nota" type="text" maxlength="160" placeholder="Algo que quieras que sepa tu Dra." autocomplete="off"></label>
@@ -488,7 +507,7 @@ button.ck.is-checked .ck-title{ color:var(--ink-2); }
           <button class="btn btn-danger" id="x-del" data-act="x-del" hidden>Borrar</button>
         </div>
       </div>
-      <button class="btn btn-soft" id="xadd" data-act="x-new">Anotar algo fuera del plan</button>
+      <div class="xbtns" id="xadd"><button class="btn btn-soft" data-act="x-new">Anotar algo fuera del plan</button><label class="btn btn-line" id="xfoto" for="foto-file" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10.5H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Foto de lo que comí<input type="file" id="foto-file" accept="image/*" hidden></label></div>
     </div>
 
     <h2 class="sec">Nota del día <small>opcional</small></h2>
@@ -588,7 +607,7 @@ button.ck.is-checked .ck-title{ color:var(--ink-2); }
 
     <div class="card">
       <h3 class="card-t">Suplementos</h3>
-      <p class="card-s">Receta del 20 de noviembre de 2026 (consulta del 18).</p>
+      <p class="card-s">Receta del 4 de diciembre de 2026.</p>
       <ul class="slist">
         <li><b>Probiovance S3</b><span>1 cápsula cada mañana, en ayuno</span></li>
         <li><b>Oligovance</b><span>1 sobre al día, en el desayuno. Puede diluirse en tu agua para tomar más.</span></li>
@@ -598,10 +617,9 @@ button.ck.is-checked .ck-title{ color:var(--ink-2); }
         <li><b>Hidroferol (calcifediol) 0.266 mg</b><span>1 cápsula a la semana por 6 semanas; después 1 cada 15 días hasta completar 3 meses</span></li>
       </ul>
       <div class="sheet">
-        <div class="sheet-t">Auxiliares: solo cuando comas carbohidratos u otra cosa fuera del plan</div>
+        <div class="sheet-t">Solo cuando comas almidón: arroz, avena, plátano macho, leguminosas (frijol, garbanzos, habas…), tubérculos (papa, camote, nabo, yuca, betabel…), maíz o trigo y sus derivados</div>
         <ul class="slist">
-          <li><b>Cardispan (levocarnitina) 1 g</b><span>1 tableta masticable, 1 hora antes o después de esa comida (desayuno, comida o cena)</span></li>
-          <li><b>MCT Oil</b><span>1 cápsula con esa comida</span></li>
+          <li><b>Lipo H</b><span>De 1 a 3 cápsulas entre 15 y 30 minutos antes del desayuno, la comida o la cena</span></li>
         </ul>
       </div>
     </div>
@@ -649,6 +667,23 @@ button.ck.is-checked .ck-title{ color:var(--ink-2); }
       <label class="field" for="fase2"><span>Inicio de la fase mixta</span><input type="date" id="fase2"></label>
       <p class="card-s" style="margin:8px 0 14px">Los días anteriores se evalúan con las reglas de la fase estricta.</p>
       <label class="field" for="paciente"><span>Nombre en el reporte</span><input type="text" id="paciente" maxlength="80" autocomplete="off" placeholder="Tu nombre"></label>
+    </div>
+
+    <div class="card">
+      <h3 class="card-t">Calorías</h3>
+      <p class="card-s">Es un estimado: los sobres según su etiqueta, la proteína y las verduras con tablas estándar, y lo de fuera del plan con lo que anotes o lo que estime la foto. Tus hojas no marcan una meta; si tu Dra. te da una, ponla aquí.</p>
+      <label class="field" for="kcal-prod"><span>Calorías por sobre</span><input type="number" id="kcal-prod" inputmode="numeric" min="40" max="400" step="5"></label>
+      <p class="card-s" style="margin:6px 0 12px">Un sobre Protéifine ronda las 90 kcal; revisa la etiqueta de los tuyos.</p>
+      <label class="field" for="kcal-meta"><span>Meta diaria <small>opcional</small></span><input type="number" id="kcal-meta" inputmode="numeric" min="800" max="5000" step="50" placeholder="Sin meta"></label>
+    </div>
+
+    <div class="card" id="ia-card" hidden>
+      <h3 class="card-t">Foto de comida</h3>
+      <p class="card-s">Para que la app reconozca lo que comes, pega una clave de tu cuenta de Anthropic. Se guarda solo en este teléfono y no va en el respaldo. Créala en console.anthropic.com, en API Keys, y ponle un límite de gasto en Billing.</p>
+      <label class="fld" for="ia-key"><span>Clave</span><input id="ia-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…"></label>
+      <label class="field" for="ia-model" style="margin-top:10px"><span>Modelo</span><select id="ia-model"><option value="claude-haiku-5-5">Rápido y económico</option><option value="claude-sonnet-5-5">Más preciso</option></select></label>
+      <div class="doc-actions"><button class="btn btn-primary" data-act="ia-save">Guardar y probar</button><button class="btn btn-ghost" data-act="ia-clear">Borrar clave</button></div>
+      <p class="card-s" id="ia-note" style="margin:10px 0 0"></p>
     </div>
 
     <div class="card">
@@ -768,6 +803,8 @@ const AUX = {
   mct:  { nombre:'MCT Oil', corto:'MCT', dosis:'1 cápsula', cuando:'con esa comida' }
 };
 const AUX_KEYS = ['card', 'mct'];
+const CARD_DESDE = '2026-11-21', LIPO_DESDE = '2026-12-04';
+const auxModeFor = key => key >= LIPO_DESDE ? 'lipo' : (key >= CARD_DESDE ? 'card' : null);
 const AUX_MEALS = ['desayuno', 'comida', 'cena'];
 const LEGACY_AUX = { mctAM:['desayuno','mct'], cardAM:['desayuno','card'], mctCom:['comida','mct'], cardCom:['comida','card'], mctPM:['cena','mct'], cardPM:['cena','card'] };
 const SUPL_KEYS = Object.keys(SUPL);
@@ -897,8 +934,8 @@ const PRODS = [
   { n:'Zinc 20 mg + Selenio 100 µg', k:['zinc','selenio','gluconato'], v:'si', d:'1 tableta cada mañana.' },
   { n:'Magvance', k:['magvance'], v:'si', d:'1 cada noche.' },
   { n:'Hidroferol (calcifediol)', k:['hidroferol','calcifediol','vitamina d'], v:'si', d:'1 cápsula a la semana por 6 semanas; después 1 cada 15 días hasta completar 3 meses. La app te lo muestra el día que toca.' },
-  { n:'Cardispan (levocarnitina) 1 g', k:['cardispan','levocarnitina','carnitina'], v:'si', d:'Auxiliar: solo cuando comas carbohidratos u otra cosa fuera del plan. 1 tableta masticable, 1 hora antes o después de esa comida.' },
-  { n:'MCT Oil', k:['mct','mct oil','aceite mct'], v:'si', d:'Auxiliar: solo cuando comas carbohidratos u otra cosa fuera del plan. 1 cápsula con esa comida.' }
+  { n:'Lipo H', k:['lipo','lipo h','lipoh'], v:'si', d:'Solo cuando comas almidón (arroz, avena, plátano macho, leguminosas, tubérculos, maíz o trigo y derivados): de 1 a 3 cápsulas entre 15 y 30 minutos antes de esa comida.' },
+  { n:'Cardispan y MCT Oil', k:['cardispan','levocarnitina','carnitina','mct','mct oil','aceite mct'], v:'nolista', d:'Salieron de tu receta el 4 de diciembre; ahora es Lipo H.' }
 ];
 
 /* Ideas para el hambre (solo con lo que permiten tus hojas) */
@@ -958,6 +995,7 @@ const ICON = {
   leaf:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14"/><path d="M5 19l8-8"/></svg>',
   chat:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5l1.3-3.8A7.8 7.8 0 1 1 8.5 19z"/></svg>',
   pill:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-40 12 12)"><rect x="3" y="8.5" width="18" height="7" rx="3.5"/><path d="M12 8.5v7"/></g></svg>',
+  cam:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10.5H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
   drop:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z"/></svg>'
 };
 const BOX = '<span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
@@ -1016,7 +1054,7 @@ function omitDesc(o){
 }
 
 /* ================= Estado ================= */
-function defaultConfig(){ const horas = {}; TOMAS.forEach(t => { horas[t.id] = t.hora; }); return { horas, inicio:null, paciente:DEFAULT_PACIENTE, fase2Desde:FASE2_DEFAULT, hidroferol:{ inicio:FASE2_DEFAULT, hechas:[] } }; }
+function defaultConfig(){ const horas = {}; TOMAS.forEach(t => { horas[t.id] = t.hora; }); return { horas, inicio:null, paciente:DEFAULT_PACIENTE, fase2Desde:FASE2_DEFAULT, hidroferol:{ inicio:FASE2_DEFAULT, hechas:[] }, kcalProducto:90, kcalMeta:null }; }
 function normalizeConfig(raw){
   const c = defaultConfig();
   if (!raw || typeof raw !== 'object') return c;
@@ -1024,12 +1062,35 @@ function normalizeConfig(raw){
   if (isKey(raw.inicio)) c.inicio = raw.inicio;
   if (str(raw.paciente, 80)) c.paciente = str(raw.paciente, 80);
   if (isKey(raw.fase2Desde)) c.fase2Desde = raw.fase2Desde;
+  { const v = posInt(raw.kcalProducto, 400); if (v && v >= 40) c.kcalProducto = v; }
+  { const v = posInt(raw.kcalMeta, 5000); if (v && v >= 800) c.kcalMeta = v; }
   const h = raw.hidroferol;
   if (h && typeof h === 'object'){ if (isKey(h.inicio)) c.hidroferol.inicio = h.inicio; if (Array.isArray(h.hechas)) c.hidroferol.hechas = h.hechas.filter(isKey).slice(0, 20); }
   return c;
 }
-function emptyAux(){ const a = {}; AUX_MEALS.forEach(m => { a[m] = { card:false, mct:false }; }); return a; }
-const auxCount = d => (d && d.aux) ? AUX_MEALS.reduce((n, m) => n + AUX_KEYS.filter(k => d.aux[m][k]).length, 0) : 0;
+const posInt = (v, max) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n > 0 ? Math.min(max, n) : null; };
+function emptyAux(){ const a = {}; AUX_MEALS.forEach(m => { a[m] = { card:false, mct:false, lipo:0 }; }); return a; }
+const auxCount = d => (d && d.aux) ? AUX_MEALS.reduce((n, m) => n + AUX_KEYS.filter(k => d.aux[m][k]).length + (d.aux[m].lipo ? 1 : 0), 0) : 0;
+const lipoCaps = d => (d && d.aux) ? AUX_MEALS.reduce((n, m) => n + (d.aux[m].lipo || 0), 0) : 0;
+const lipoMeals = d => (d && d.aux) ? AUX_MEALS.filter(m => d.aux[m].lipo > 0).length : 0;
+/* Calorías: estimado con tablas estándar (crudo) y la etiqueta del sobre */
+const KCAL = { libreTaza:15, moderG:0.25, aceiteCda:120, limon:10, endulzante:4, vinagre:3, omitAnimal:200 };
+const ANIMAL_KCAL = { comida:{ res:215, cerdo:180, pollo:180, conejo:200, huevos:145 }, cena:{ pescado:170, pulpo:175, mariscos:170, pollo:180 } };
+const fmtK = n => Math.round(n).toLocaleString('es-MX');
+function dayKcal(d){
+  const kp = config.kcalProducto || 90, o = { productos:0, proteina:0, verduras:0, aceite:0, otros:0, fuera:0, sinKcal:0, pendientes:0 };
+  TOMA_IDS.forEach(id => {
+    const st = d.tomas[id];
+    if (st.hecho){ if (st.animal) o.proteina += (ANIMAL_KCAL[id] || {})[st.animal.tipo] || 180; else o.productos += kp; }
+    else if (st.omitida && st.omision && st.omision.motivo === 'animal') o.proteina += KCAL.omitAnimal;
+  });
+  o.verduras = Math.round(d.libres * KCAL.libreTaza + d.restr * KCAL.moderG);
+  o.aceite = Math.round(d.aceite * KCAL.aceiteCda);
+  o.otros = Math.round(d.limones * KCAL.limon + d.endulzante * KCAL.endulzante + d.vinagre * KCAL.vinagre);
+  d.extras.forEach(x => { if (x.kcal) o.fuera += x.kcal; else if (x.fotoEstado === 'espera' || (typeof analyzing !== 'undefined' && analyzing.has(x.id))) o.pendientes++; else o.sinKcal++; });
+  o.total = o.productos + o.proteina + o.verduras + o.aceite + o.otros + o.fuera;
+  return o;
+}
 const auxBy = (d, k) => (d && d.aux) ? AUX_MEALS.filter(m => d.aux[m][k]).length : 0;
 function emptyDay(key){
   const tomas = {}; TOMA_IDS.forEach(id => { tomas[id] = { hecho:false, producto:null, hora:null, omitida:false, omision:null, animal:null }; });
@@ -1056,13 +1117,19 @@ function normalizeDay(raw, key){
   });
   SUPL_KEYS.forEach(k => { d.supl[k] = !!(raw.supl && raw.supl[k]); });
   AUX_MEALS.forEach(m => AUX_KEYS.forEach(k => { d.aux[m][k] = !!(raw.aux && raw.aux[m] && raw.aux[m][k]); }));
+  AUX_MEALS.forEach(m => { const v = raw.aux && raw.aux[m] ? posInt(raw.aux[m].lipo, 3) : null; d.aux[m].lipo = v || 0; });
   if (raw.supl) Object.keys(LEGACY_AUX).forEach(lk => { if (raw.supl[lk]){ const mk = LEGACY_AUX[lk]; d.aux[mk[0]][mk[1]] = true; } });
   NUM_KEYS.forEach(k => { const v = Number(raw[k]); d[k] = isFinite(v) && v > 0 ? v : 0; });
   d.actividad = !!raw.actividad;
   d.sueno = (typeof raw.sueno === 'number' && isFinite(raw.sueno)) ? raw.sueno : null;
   d.extras = Array.isArray(raw.extras) ? raw.extras.slice(0, 40).map(x => (x && typeof x === 'object') ? {
     id: str(x.id, 40) || newId(), que: str(x.que, 120), cuanto: str(x.cuanto, 60),
-    hora: /^\d{2}:\d{2}$/.test(x.hora || '') ? x.hora : '', motivo: MOTIVOS.indexOf(x.motivo) >= 0 ? x.motivo : '', nota: str(x.nota, 160)
+    hora: /^\d{2}:\d{2}$/.test(x.hora || '') ? x.hora : '', motivo: MOTIVOS.indexOf(x.motivo) >= 0 ? x.motivo : '', nota: str(x.nota, 160),
+    kcal: posInt(x.kcal, 9999), almidon: !!x.almidon,
+    thumb: (typeof x.thumb === 'string' && x.thumb.indexOf('data:image/jpeg;base64,') === 0 && x.thumb.length < 24000) ? x.thumb : '',
+    fotoEstado: ['espera', 'clave', 'error'].indexOf(x.fotoEstado) >= 0 ? x.fotoEstado : '',
+    macros: (x.macros && typeof x.macros === 'object') ? { c: posInt(x.macros.c, 999), p: posInt(x.macros.p, 999), g: posInt(x.macros.g, 999) } : null,
+    confianza: ['alta', 'media', 'baja'].indexOf(x.confianza) >= 0 ? x.confianza : ''
   } : null).filter(x => x && x.que) : [];
   d.nota = typeof raw.nota === 'string' ? raw.nota.slice(0, 600) : '';
   return d;
@@ -1376,10 +1443,20 @@ function vegRow(){
   return `<li class="ck"><span class="info-ico">${ICON.leaf}</span><span class="ck-body"><span class="ck-title">Verduras permitidas</span><span class="ck-note">Libres: ${v.libres == null ? 'sin límite' : 'te quedan ' + fmtTazas(v.libres) + ' de 2 tazas'} · Moderación: ${fmtNum(v.restr)} de ${v.r.restrMax} g</span>${isToday() ? '<button class="link" data-act="plato">Ideas para tu plato</button>' : ''}</span></li>`;
 }
 const auxChip = (m, k) => { const on = !!day.aux[m][k]; return `<button class="chip${on ? ' is-on' : ''}" data-act="aux" data-id="${m}" data-k="${k}" aria-pressed="${on}">${on ? ICON.check : ''}${AUX[k].corto}</button>`; };
+const lipoChips = m => [1, 2, 3].map(n => { const on = day.aux[m].lipo === n; return `<button class="chip${on ? ' is-on' : ''}" data-act="lipo" data-id="${m}" data-v="${n}" aria-pressed="${on}" aria-label="${n} ${n > 1 ? 'cápsulas' : 'cápsula'} de Lipo H">${on ? ICON.check : ''}${n}</button>`; }).join('');
 function auxRow(id){
+  const mode = auxModeFor(viewKey); if (!mode) return '';
+  if (mode === 'lipo') return `<li class="ck ck-aux"><span class="info-ico">${ICON.pill}</span><span class="ck-body"><span class="ck-title">Lipo H <span class="ck-dose">· solo si hay almidón</span></span><span class="ck-note">De 1 a 3 cápsulas, 15 a 30 min antes de ${mealName(id)}, si lleva arroz, avena, plátano macho, frijol u otra leguminosa, papa u otro tubérculo, maíz o trigo. No cuenta como pendiente.</span><span class="chips">${lipoChips(id)}</span></span></li>`;
   return `<li class="ck ck-aux"><span class="info-ico">${ICON.pill}</span><span class="ck-body"><span class="ck-title">Auxiliares <span class="ck-dose">· solo si comes fuera del plan</span></span><span class="ck-note">Cardispan 1 h antes o después · MCT con ${mealName(id)}. No cuentan como pendientes.</span><span class="chips">${AUX_KEYS.map(k => auxChip(id, k)).join('')}</span></span></li>`;
 }
 function auxboxHTML(){
+  const mode = auxModeFor(viewKey); if (!mode) return '';
+  if (mode === 'lipo'){
+    let h = `<div class="aux-t">Lipo H<span>Si comes almidón: de 1 a 3 cápsulas, 15 a 30 min antes de esa comida.</span></div>`;
+    h += AUX_MEALS.map(m => `<div class="aux-row"><span class="aux-meal">${tomaDef(m).nombre}</span><span class="chips">${lipoChips(m)}</span></div>`).join('');
+    if (day.extras.some(x => x.almidon) && !lipoCaps(day)) h += `<p class="aux-warn">Anotaste algo con almidón y no marcaste Lipo H.</p>`;
+    return h;
+  }
   let h = `<div class="aux-t">Auxiliares<span>Si comes carbohidratos u otra cosa fuera del plan: Cardispan 1 h antes o después y MCT con esa comida.</span></div>`;
   h += AUX_MEALS.map(m => `<div class="aux-row"><span class="aux-meal">${tomaDef(m).nombre}</span><span class="chips">${AUX_KEYS.map(k => auxChip(m, k)).join('')}</span></div>`).join('');
   if (day.extras.length && !auxCount(day)) h += `<p class="aux-warn">Anotaste algo fuera del plan y no hay auxiliares marcados.</p>`;
@@ -1449,6 +1526,7 @@ function renderTimeline(){
     const sk = tomaSupl(t, viewKey);
     if (sk.length) parts.push(sk.map(k => SUPL[k].corto + (day.supl[k] ? ' ✓' : '')).join(', '));
     if (t.aux){ const am = AUX_KEYS.filter(k => day.aux[t.id][k]); if (am.length) parts.push(am.map(k => AUX[k].corto + ' ✓').join(', ')); }
+    if (t.aux && day.aux[t.id].lipo) parts.push('Lipo H ' + day.aux[t.id].lipo + ' ✓');
     if (t.id === 'desayuno'){ const due = hidroDueFor(viewKey); if (due) parts.push(HIDRO.corto + (due.hecha ? ' ✓' : '')); }
     const badge = s === 'done' ? (tomaComplete(t) ? '<span class="badge b-done">Hecho</span>' : '<span class="badge b-late">Faltan pastillas</span>') : s === 'skip' ? '<span class="badge b-skip">Omitida</span>' : s === 'now' ? '<span class="badge b-now">Ahora</span>' : s === 'late' ? '<span class="badge b-late">Sin marcar</span>' : '';
     return `<li class="trow is-${s}${exp ? ' is-open' : ''}">`
@@ -1458,9 +1536,21 @@ function renderTimeline(){
       + `</li>`;
   }).join('');
 }
+const KPARTS = [['productos', 'Sobres', 'var(--accent)'], ['proteina', 'Proteína', 'var(--animal)'], ['verduras', 'Verduras', 'var(--dot-2)'], ['aceite', 'Aceite', 'var(--sun)'], ['otros', 'Otros', 'var(--ink-3)'], ['fuera', 'Fuera del plan', 'var(--bad)']];
+function kcalCardHTML(){
+  const k = dayKcal(day), meta = config.kcalMeta, base = Math.max(meta || 0, k.total, 1), over = !!(meta && k.total > meta);
+  const parts = KPARTS.filter(p => k[p[0]] > 0);
+  const seg = parts.map(p => `<i style="width:${(k[p[0]] / base * 100).toFixed(2)}%;background:${p[2]}"></i>`).join('') + (over ? `<em style="left:${(meta / base * 100).toFixed(2)}%"></em>` : '');
+  const legend = parts.map(p => `<span><b style="background:${p[2]}"></b>${p[1]} ${fmtK(k[p[0]])}</span>`).join('');
+  let note = '';
+  if (k.pendientes) note += plural(k.pendientes, 'foto por analizar', 'fotos por analizar') + '. ';
+  if (k.sinKcal) note += (k.sinKcal === 1 ? '1 registro fuera del plan sin calorías: tócalo para agregarlas.' : k.sinKcal + ' registros fuera del plan sin calorías: tócalos para agregarlas.');
+  if (!note) note = meta ? (over ? fmtK(k.total - meta) + ' kcal arriba de tu meta' : 'Te quedan ' + fmtK(meta - k.total) + ' kcal') : 'Se calcula con lo que marcas. Puedes poner una meta en Plan.';
+  return `<div class="ctr ctr-wide kcal${over ? ' is-bad' : ''}"><div class="ctr-top"><span class="ctr-label">Calorías del día</span><span class="ctr-rule">estimado${meta ? ' · meta ' + fmtK(meta) + ' kcal' : ''}</span></div><div class="ctr-val">${fmtK(k.total)} <small>kcal${meta ? ' / ' + fmtK(meta) : ''}</small></div><div class="kbar">${seg}</div>${legend ? `<div class="klegend">${legend}</div>` : ''}<div class="ctr-note">${note}</div></div>`;
+}
 function renderCounters(){
   const r = rulesOf(viewKey);
-  let h = CONT.map(c => {
+  let h = kcalCardHTML() + CONT.map(c => {
     const v = day[c.k] || 0, u = c.unidad ? ' ' + c.unidad : '';
     let min = c.min, max = c.max, steps = c.steps, labels = c.labels, regla = c.regla;
     if (c.k === 'libres'){ max = r.libresMax; regla = max == null ? 'sin límite en fase mixta' : 'máx. 2 tazas'; }
@@ -1489,11 +1579,13 @@ function renderExtras(){
   $('#extras-count').textContent = xs.length ? plural(xs.length, 'registro', 'registros') : '';
   const list = $('#extras-list');
   list.innerHTML = xs.map(x => {
-    const meta = [x.cuanto, x.motivo, x.nota].filter(Boolean).join(' · ');
-    return `<li><button class="xitem" data-act="x-edit" data-id="${esc(x.id)}"><span class="x-time">${x.hora || '–'}</span><span class="x-main"><span class="x-que">${esc(x.que)}</span>${meta ? `<span class="x-meta">${esc(meta)}</span>` : ''}</span><span class="chev">${ICON.chev}</span></button></li>`;
+    const fl = fotoLabel(x);
+    const meta = [x.cuanto, x.kcal ? '~' + fmtK(x.kcal) + ' kcal' : '', x.almidon ? 'con almidón' : '', x.motivo, x.nota].filter(Boolean).join(' · ');
+    return `<li><button class="xitem" data-act="x-edit" data-id="${esc(x.id)}"><span class="x-time">${x.hora || '–'}</span>${x.thumb ? `<img class="x-img" src="${x.thumb}" alt="">` : ''}<span class="x-main"><span class="x-que">${esc(x.que)}</span>${fl ? `<span class="x-meta x-busy">${esc(fl)}</span>` : ''}${meta ? `<span class="x-meta">${esc(meta)}</span>` : ''}</span><span class="chev">${ICON.chev}</span></button></li>`;
   }).join('');
   list.hidden = !xs.length;
   $('#auxbox').innerHTML = auxboxHTML();
+  $('#xfoto').hidden = !CAN_PHOTO;
   $('#xadd').hidden = !$('#xform').hidden;
 }
 function syncNotaInput(force){ const t = $('#nota-dia'); if (t && (force || document.activeElement !== t)) t.value = day.nota || ''; }
@@ -1529,6 +1621,9 @@ function openXForm(opts){
   $('#x-nota').value = x ? x.nota : '';
   xMotivo = x ? x.motivo : '';
   renderMotivos();
+  $('#x-kcal').value = x && x.kcal ? x.kcal : '';
+  xAlmidon = x ? !!x.almidon : false; renderAlmidon();
+  { const th = $('#x-thumb'); if (x && x.thumb){ th.src = x.thumb; th.hidden = false; } else { th.hidden = true; th.removeAttribute('src'); } }
   const del = $('#x-del'); del.hidden = !x; del.textContent = 'Borrar'; xDelArmed = 0;
   $('#xform-t').textContent = x ? 'Editar registro' : 'Anotar algo fuera del plan';
   $('#xform').hidden = false; $('#xadd').hidden = true;
@@ -1539,11 +1634,191 @@ function saveX(){
   const que = $('#x-que').value.trim().slice(0, 120);
   if (!que){ toast('Escribe qué fue'); $('#x-que').focus(); return; }
   const hora = $('#x-hora').value;
-  const item = { id: xEditing || newId(), que, cuanto: $('#x-cuanto').value.trim().slice(0, 60), hora: /^\d{2}:\d{2}$/.test(hora) ? hora : '', motivo: xMotivo, nota: $('#x-nota').value.trim().slice(0, 160) };
+  const prev = xEditing ? day.extras.find(e => e.id === xEditing) : null;
+  const item = Object.assign({ kcal:null, almidon:false, thumb:'', fotoEstado:'', macros:null, confianza:'' }, prev || {}, { id: xEditing || newId(), que, cuanto: $('#x-cuanto').value.trim().slice(0, 60), hora: /^\d{2}:\d{2}$/.test(hora) ? hora : '', motivo: xMotivo, nota: $('#x-nota').value.trim().slice(0, 160), kcal: posInt($('#x-kcal').value, 9999), almidon: xAlmidon });
   const editing = !!xEditing;
   if (editing){ const i = day.extras.findIndex(e => e.id === xEditing); if (i >= 0) day.extras[i] = item; else day.extras.push(item); }
   else { if (day.extras.length >= 40){ toast('Ya hay 40 registros en este día'); return; } day.extras.push(item); }
-  closeXForm(); changed(); toast(editing ? 'Registro actualizado' : (auxCount(day) ? 'Anotado para tu reporte' : 'Anotado. Si tomaste Cardispan o MCT, márcalos en Auxiliares.'));
+  closeXForm(); changed(); toast(editing ? 'Registro actualizado' : ((item.almidon && auxModeFor(day.fecha) === 'lipo' && !lipoCaps(day)) ? 'Anotado. Lleva almidón: si tomaste Lipo H, márcalo.' : 'Anotado para tu reporte'));
+}
+let xAlmidon = false;
+function renderAlmidon(){ const b = $('#x-almidon'); if (!b) return; b.classList.toggle('is-on', xAlmidon); b.setAttribute('aria-pressed', String(xAlmidon)); b.innerHTML = (xAlmidon ? ICON.check : '') + 'Lleva';
+}
+
+
+/* ================= Foto de comida (solo en la app instalada) ================= */
+const CAN_PHOTO = !!window.__standaloneDownloads;
+const IA_LS = 'plan-dap-ia';
+const IA_MODELS = ['claude-haiku-5-5', 'claude-sonnet-5-5'];
+const FOTO_PLACEHOLDER = 'Foto de comida';
+const analyzing = new Set();
+function iaCfg(){
+  try { const o = JSON.parse(localStorage.getItem(IA_LS) || '{}') || {}; return { key: typeof o.key === 'string' ? o.key : '', model: IA_MODELS.indexOf(o.model) >= 0 ? o.model : IA_MODELS[0] }; }
+  catch (e){ return { key:'', model:IA_MODELS[0] }; }
+}
+function iaSave(c){ try { localStorage.setItem(IA_LS, JSON.stringify(c)); } catch (e) {} }
+function iaNote(t){ const n = $('#ia-note'); if (n) n.textContent = t; }
+function renderIA(){
+  if (!CAN_PHOTO) return;
+  const c = iaCfg(), inp = $('#ia-key'), sel = $('#ia-model');
+  if (inp && document.activeElement !== inp) inp.placeholder = c.key ? 'Guardada · termina en ' + c.key.slice(-4) : 'sk-ant-…';
+  if (sel && document.activeElement !== sel) sel.value = c.model;
+}
+/* cola de fotos en el teléfono (IndexedDB), para analizarlas cuando haya internet */
+const memCola = new Map();
+let fotoDbP = null;
+function fotoDb(){
+  if (fotoDbP) return fotoDbP;
+  fotoDbP = new Promise((res, rej) => {
+    try { const r = indexedDB.open('plan-dap-fotos', 1); r.onupgradeneeded = () => { r.result.createObjectStore('cola', { keyPath:'id' }); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }
+    catch (e){ rej(e); }
+  });
+  fotoDbP.catch(() => { fotoDbP = null; });
+  return fotoDbP;
+}
+function txDone(d, mode, fn){ return new Promise((res, rej) => { const tx = d.transaction('cola', mode); const req = fn(tx.objectStore('cola')); tx.oncomplete = () => res(req ? req.result : undefined); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }); }
+async function colaPut(it){ memCola.set(it.id, it); try { await txDone(await fotoDb(), 'readwrite', st => st.put(it)); } catch (e) {} }
+async function colaDel(id){ memCola.delete(id); try { await txDone(await fotoDb(), 'readwrite', st => st.delete(id)); } catch (e) {} }
+async function colaAll(){
+  let list = [];
+  try { list = (await txDone(await fotoDb(), 'readonly', st => st.getAll())) || []; } catch (e) {}
+  const m = new Map(list.map(x => [x.id, x])); memCola.forEach((v, k) => { if (!m.has(k)) m.set(k, v); });
+  return Array.from(m.values()).sort((a, b) => (a.creado || 0) - (b.creado || 0));
+}
+/* registros de cualquier día */
+function findExtra(fecha, id){
+  if (day.fecha === fecha) return day.extras.find(e => e.id === id) || null;
+  const o = lsRead(), rec = o.dias && o.dias[fecha]; if (!rec) return null;
+  return normalizeDay(rec, fecha).extras.find(e => e.id === id) || null;
+}
+function patchExtra(fecha, id, patch){
+  if (day.fecha === fecha){ const x = day.extras.find(e => e.id === id); if (!x) return null; Object.assign(x, patch); changed(); return x; }
+  const o = lsRead(), rec = o.dias && o.dias[fecha]; if (!rec) return null;
+  const d = normalizeDay(rec, fecha), x = d.extras.find(e => e.id === id); if (!x) return null;
+  Object.assign(x, patch); writeDay(d); renderWeek(); return x;
+}
+function fotoLabel(x){
+  if (analyzing.has(x.id)) return 'Analizando la foto…';
+  if (x.fotoEstado === 'error') return 'No se pudo analizar: escribe qué fue';
+  if (x.fotoEstado === 'clave') return 'Tu clave no funcionó: revísala en Plan';
+  if (x.fotoEstado !== 'espera') return '';
+  if (!iaCfg().key) return 'Foto en espera: falta tu clave en Plan';
+  if (navigator.onLine === false) return 'Foto en espera de internet';
+  return 'Foto en espera';
+}
+/* imagen */
+function loadImg(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { res(im); setTimeout(() => URL.revokeObjectURL(url), 2000); };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); };
+    im.src = url;
+  });
+}
+function jpegOf(im, max, q, square){
+  const w0 = im.naturalWidth || im.width, h0 = im.naturalHeight || im.height;
+  let sx = 0, sy = 0, sw = w0, sh = h0;
+  if (square){ const s = Math.min(w0, h0); sx = (w0 - s) / 2; sy = (h0 - s) / 2; sw = sh = s; }
+  const k = Math.min(1, max / Math.max(sw, sh)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k));
+  const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', q);
+}
+async function onFoto(file){
+  if (!file || !CAN_PHOTO) return;
+  if (day.extras.length >= 40){ toast('Ya hay 40 registros en este día'); return; }
+  let im; try { im = await loadImg(file); } catch (e){ toast('No pude abrir esa foto. Prueba con otra.'); return; }
+  const big = jpegOf(im, 1024, 0.8, false), thumb = jpegOf(im, 112, 0.7, true);
+  const x = { id:newId(), que:FOTO_PLACEHOLDER, cuanto:'', hora: isToday() ? minToHHMM(nowMin()) : '', motivo:'', nota:'', kcal:null, almidon:false, thumb, fotoEstado:'espera', macros:null, confianza:'' };
+  day.extras.push(x); changed();
+  await colaPut({ id:x.id, fecha:day.fecha, b64: big.slice(big.indexOf(',') + 1), creado: Date.now() });
+  const ia = iaCfg();
+  if (!ia.key) toast('Foto guardada. Para que se reconozca sola, pon tu clave en Plan → Foto de comida.');
+  else if (navigator.onLine === false) toast('Sin internet: la foto se analiza en cuanto vuelva la conexión.');
+  processCola();
+}
+/* Claude */
+async function iaCall(ia, body){
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 60000);
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', { method:'POST', signal:ctl.signal,
+      headers:{ 'content-type':'application/json', 'x-api-key':ia.key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true' },
+      body: JSON.stringify(Object.assign({ model:ia.model }, body)) });
+    if (!res.ok){ const e = new Error('http ' + res.status); e.status = res.status; try { const j = await res.json(); e.msg = j && j.error && j.error.message; } catch (x) {} throw e; }
+    return await res.json();
+  } finally { clearTimeout(timer); }
+}
+const FOTO_TOOL = { name:'registrar_comida', description:'Registra lo que se ve en la foto de comida, con la porción y las calorías estimadas.',
+  input_schema:{ type:'object', properties:{
+    platillo:{ type:'string', description:'Nombre corto en español de lo que se ve, con cantidad si se nota (ej. "3 tacos al pastor con piña").' },
+    porcion:{ type:'string', description:'Porción estimada (ej. "3 piezas, ~240 g").' },
+    kcal:{ type:'integer', description:'Calorías totales estimadas de todo lo que se ve.' },
+    carbohidratos_g:{ type:'integer' }, proteina_g:{ type:'integer' }, grasa_g:{ type:'integer' },
+    almidon:{ type:'boolean', description:'true si lleva almidón: arroz, avena, plátano macho, leguminosas (frijol, garbanzo, habas, lentejas), tubérculos (papa, camote, yuca, betabel), maíz o trigo y sus derivados (tortilla, pan, pasta, galletas, cerveza).' },
+    fuentes_almidon:{ type:'string', description:'Cuáles, si lleva (ej. "tortilla de maíz").' },
+    confianza:{ type:'string', enum:['alta', 'media', 'baja'] },
+    nota:{ type:'string', description:'Máximo una frase útil, por ejemplo qué supusiste sobre la preparación.' }
+  }, required:['platillo', 'porcion', 'kcal', 'almidon', 'confianza'] } };
+async function iaFoto(b64, ia){
+  const data = await iaCall(ia, { max_tokens:700,
+    system:'Eres nutriólogo y estimas porciones y calorías a partir de fotos de comida, sobre todo comida mexicana. Sé realista con las porciones. Si algo no se ve claro, supón la preparación más común y baja la confianza.',
+    tools:[FOTO_TOOL], tool_choice:{ type:'tool', name:'registrar_comida' },
+    messages:[{ role:'user', content:[ { type:'image', source:{ type:'base64', media_type:'image/jpeg', data:b64 } }, { type:'text', text:'¿Qué hay en esta foto y cuántas calorías tiene aproximadamente? Si no hay comida, pon platillo "Sin comida en la foto" y kcal 0.' } ] }] });
+  const tu = (data && data.content || []).find(c => c && c.type === 'tool_use');
+  if (!tu || !tu.input){ const e = new Error('sin resultado'); e.status = 422; throw e; }
+  return tu.input;
+}
+function applyFoto(it, r){
+  const cur = findExtra(it.fecha, it.id); if (!cur) return;
+  const conf = ['alta', 'media', 'baja'].indexOf(r.confianza) >= 0 ? r.confianza : '';
+  const patch = { fotoEstado:'', confianza:conf, almidon: cur.almidon || !!r.almidon, macros:{ c: posInt(r.carbohidratos_g, 999), p: posInt(r.proteina_g, 999), g: posInt(r.grasa_g, 999) } };
+  if (!cur.que || cur.que === FOTO_PLACEHOLDER) patch.que = str(r.platillo, 120) || 'Comida sin identificar';
+  if (!cur.cuanto) patch.cuanto = str(r.porcion, 60);
+  if (!cur.kcal){ const k = posInt(r.kcal, 9999); if (k) patch.kcal = k; }
+  if (!cur.nota) patch.nota = [conf === 'baja' ? 'Estimación poco segura' : '', str(r.nota, 110), r.almidon && r.fuentes_almidon ? 'Almidón: ' + str(r.fuentes_almidon, 50) : ''].map(s => String(s).replace(/[.\s]+$/, '')).filter(Boolean).join('. ').slice(0, 160);
+  const x = patchExtra(it.fecha, it.id, patch); if (!x) return;
+  toast('Listo: ' + x.que + (x.kcal ? ' · ~' + fmtK(x.kcal) + ' kcal' : '') + (x.almidon ? '. Lleva almidón: Lipo H va 15 a 30 min antes.' : '') + ' Tócalo para corregir.');
+}
+let colaBusy = false;
+async function processCola(){
+  if (!CAN_PHOTO || colaBusy) return;
+  const ia = iaCfg();
+  if (!ia.key || navigator.onLine === false){ renderExtras(); return; }
+  colaBusy = true;
+  try {
+    const items = await colaAll();
+    for (const it of items){
+      if (!findExtra(it.fecha, it.id)){ await colaDel(it.id); continue; }
+      analyzing.add(it.id); renderExtras(); renderCounters();
+      try {
+        const r = await iaFoto(it.b64, ia);
+        analyzing.delete(it.id); await colaDel(it.id); applyFoto(it, r);
+      } catch (e){
+        analyzing.delete(it.id);
+        const s = e && e.status;
+        if (s === 401 || s === 403){ patchExtra(it.fecha, it.id, { fotoEstado:'clave' }); iaNote('La clave no funcionó. Pega una nueva y toca Guardar y probar.'); break; }
+        if (s === 400 || s === 413 || s === 422){ patchExtra(it.fecha, it.id, { fotoEstado:'error' }); await colaDel(it.id); continue; }
+        if (s === 404){ iaNote('El modelo elegido no respondió (' + (e.msg || '404') + '). Prueba con el otro.'); }
+        break; /* sin red, saturado o error temporal: se reintenta después */
+      }
+    }
+  } finally { colaBusy = false; renderExtras(); renderCounters(); }
+}
+async function iaSaveKey(btn){
+  const inp = $('#ia-key'), v = inp.value.trim(), prev = iaCfg(), key = v || prev.key, model = $('#ia-model').value;
+  if (!key){ iaNote('Pega tu clave primero.'); return; }
+  iaSave({ key, model: IA_MODELS.indexOf(model) >= 0 ? model : IA_MODELS[0] }); inp.value = ''; renderIA();
+  btn.disabled = true; iaNote('Probando la clave…');
+  try {
+    await iaCall(iaCfg(), { max_tokens:1, messages:[{ role:'user', content:'ok' }] });
+    iaNote('Listo: la clave funciona. Ya puedes usar «Foto de lo que comí».'); processCola();
+  } catch (e){
+    const s = e && e.status;
+    if (s === 401 || s === 403) iaNote('Esa clave no funciona. Revisa que la copiaste completa.');
+    else if (s === 400 || s === 404) iaNote('Guardada, pero el modelo no respondió (' + (e.msg || s) + '). Prueba con el otro modelo.');
+    else iaNote('Guardada. No la pude probar ahora (sin internet o servicio ocupado); se usará con la siguiente foto.');
+  } finally { btn.disabled = false; }
 }
 
 /* ================= Sobres omitidos ================= */
@@ -1673,7 +1948,7 @@ function renderHambre(){
     else small = c.fmt(day[q.k]) + ' / ' + c.fmt(c.min || c.max) + (c.unidad ? ' ' + c.unidad : '');
     return `<button class="qbtn" data-act="inc" data-k="${q.k}" data-v="${v}"><b>${b}</b><span>${q.s}</span><small>${small}</small></button>`;
   }).join('')}</div>`;
-  h += `<div class="card offplan"><div class="doc-t">¿Comiste algo fuera del plan?</div><div class="doc-s">Anótalo para tu reporte y marca tus auxiliares: Cardispan 1 h antes o después y MCT con esa comida.</div><button class="btn btn-soft" data-act="x-new-today">Anotarlo</button></div>`;
+  h += `<div class="card offplan"><div class="doc-t">¿Comiste algo fuera del plan?</div><div class="doc-s">Anótalo o tómale foto para tu reporte. Si lleva almidón (arroz, tortilla, pan, papa…), Lipo H: de 1 a 3 cápsulas 15 a 30 min antes.</div><button class="btn btn-soft" data-act="x-new-today">Anotarlo</button></div>`;
   h += docCard();
   el.innerHTML = h;
 }
@@ -1716,7 +1991,7 @@ function renderResults(){
   const q = ($('#q') || {}).value || '', el = $('#results');
   if (norm(q).length < 2){ el.innerHTML = ''; return; }
   const res = searchItems(q), qq = esc(q.trim());
-  const ate = `<p class="hint">Si lo comes, toma tus auxiliares: Cardispan 1 h antes o después y MCT con esa comida.</p><div class="r-ate"><span>¿Ya lo comiste?</span><button class="btn btn-small btn-soft" data-act="x-from" data-v="${qq}">Anotarlo fuera del plan</button></div>`;
+  const ate = `<p class="hint">Si lleva almidón (arroz, avena, tortilla, pan, papa, frijol…), toma Lipo H 15 a 30 min antes: de 1 a 3 cápsulas.</p><div class="r-ate"><span>¿Ya lo comiste?</span><button class="btn btn-small btn-soft" data-act="x-from" data-v="${qq}">Anotarlo fuera del plan</button></div>`;
   if (!res.length){
     el.innerHTML = `<div class="result"><div class="r-head"><span class="r-name">${qq}</span><span class="verdict v-nolista">No está en tu lista</span></div><p class="r-d">En la fase mixta solo se incorporan las verduras permitidas y la proteína animal (1 vez al día), además de tus productos. Antes de agregar algo nuevo, pregúntale a la Dra.</p><a class="btn btn-line btn-small" style="align-self:flex-start" href="${WA_LINK}" target="_blank" rel="noopener">${ICON.chat}Escribirle por WhatsApp</a></div>` + ate;
     return;
@@ -1789,7 +2064,11 @@ function computeReport(map, desde, hasta){
     act: C(d => d.actividad),
     sleepN: sleeps.length, sleepAvg: sleeps.length ? sleeps.reduce((a, b) => a + b, 0) / sleeps.length : null, sleepOut: sleeps.filter(s => s < 6.5 || s > 8).length,
     extras, extrasDays: C(d => d.extras.length > 0),
-    auxCard: S(d => auxBy(d, 'card')), auxMct: S(d => auxBy(d, 'mct')), extrasNoAux: C(d => d.extras.length > 0 && auxCount(d) === 0),
+    auxCard: S(d => auxBy(d, 'card')), auxMct: S(d => auxBy(d, 'mct')), extrasNoAux: C((d, k) => auxModeFor(k) === 'card' && d.extras.length > 0 && auxCount(d) === 0),
+    cardActive: keys.some(k => auxModeFor(k) === 'card'), lipoActive: keys.some(k => auxModeFor(k) === 'lipo'),
+    lipoCaps: S(d => lipoCaps(d)), lipoMeals: S(d => lipoMeals(d)), almidonNoLipo: C((d, k) => auxModeFor(k) === 'lipo' && d.extras.some(x => x.almidon) && lipoCaps(d) === 0),
+    kcalAvg: n ? S(d => dayKcal(d).total) / n : 0, kcalMax: rec.reduce((a, r) => Math.max(a, dayKcal(r.d).total), 0), kcalMeta: config.kcalMeta || null,
+    kcalOver: C(d => !!(config.kcalMeta && dayKcal(d).total > config.kcalMeta)), kcalSin: S(d => dayKcal(d).sinKcal + dayKcal(d).pendientes),
     notas: rec.filter(r => r.d.nota && r.d.nota.trim()).map(r => ({ k:r.k, nota:r.d.nota.trim() }))
   };
 }
@@ -1803,6 +2082,7 @@ function summaryLines(R){
   const L = [
     ['Tomas registradas', R.tomas[0] + ' de ' + R.tomas[1] + pct(R.tomas[0], R.tomas[1])],
     ['Productos tomados', R.productos + (R.n ? ' · ' + fmt1(R.productos / R.n) + ' por día' : '')],
+    ['Calorías (estimado)', 'promedio ' + fmtK(R.kcalAvg) + ' kcal al día · máximo ' + fmtK(R.kcalMax) + (R.kcalMeta ? ' · ' + plural(R.kcalOver, 'día', 'días') + ' arriba de la meta de ' + fmtK(R.kcalMeta) : '') + (R.kcalSin ? ' · ' + plural(R.kcalSin, 'registro', 'registros') + ' fuera del plan sin calorías' : '')],
     R.fases.has(2) ? ['Proteína animal', R.animalDays + ' de ' + R.n + ' días' + (R.animalComida || R.animalCena ? ' (' + [R.animalComida ? R.animalComida + ' en comida' : '', R.animalCena ? R.animalCena + ' en cena' : ''].filter(Boolean).join(' · ') + ')' : '') + (R.animalDouble ? ' · ' + plural(R.animalDouble, 'día', 'días') + ' con 2 veces' : '')] : null,
     ['Sobres omitidos', R.omit.length ? R.omit.length + ' (' + [R.omitAnimal ? R.omitAnimal + ' por proteína animal' : '', R.omitHambre ? R.omitHambre + ' sin hambre' : '', R.omitOtro ? R.omitOtro + ' por otro motivo' : ''].filter(Boolean).join(' · ') + ')' : 'ninguno'],
     ['Suplementos', R.supl[0] + ' de ' + R.supl[1] + pct(R.supl[0], R.supl[1])],
@@ -1816,11 +2096,12 @@ function summaryLines(R){
     ['Actividad física', R.act + ' de ' + R.n + ' días'],
     ['Sueño (6.5 a 8 h)', R.sleepN ? 'promedio ' + fmt1(R.sleepAvg) + ' h · ' + R.sleepOut + ' de ' + plural(R.sleepN, 'noche', 'noches') + ' fuera del rango' : 'sin registro'],
     ['Fuera del plan', R.extras.length ? plural(R.extras.length, 'registro', 'registros') + ' en ' + plural(R.extrasDays, 'día', 'días') : 'ninguno'],
-    ['Auxiliares (Cardispan / MCT)', (R.auxCard || R.auxMct) ? 'Cardispan ' + R.auxCard + ' · MCT ' + R.auxMct + (R.extrasNoAux ? ' · ' + plural(R.extrasNoAux, 'día', 'días') + ' fuera del plan sin auxiliares' : '') : (R.extrasNoAux ? 'ninguno · ' + plural(R.extrasNoAux, 'día', 'días') + ' fuera del plan sin auxiliares' : 'ninguno')]
+    R.lipoActive ? ['Lipo H', (R.lipoCaps ? plural(R.lipoCaps, 'cápsula', 'cápsulas') + ' en ' + plural(R.lipoMeals, 'comida', 'comidas') : 'ninguna') + (R.almidonNoLipo ? ' · ' + plural(R.almidonNoLipo, 'día', 'días') + ' con almidón sin Lipo H' : '')] : null,
+    !(R.cardActive || R.auxCard || R.auxMct) ? null : ['Cardispan / MCT (receta anterior)', (R.auxCard || R.auxMct) ? 'Cardispan ' + R.auxCard + ' · MCT ' + R.auxMct + (R.extrasNoAux ? ' · ' + plural(R.extrasNoAux, 'día', 'días') + ' fuera del plan sin auxiliares' : '') : (R.extrasNoAux ? 'ninguno · ' + plural(R.extrasNoAux, 'día', 'días') + ' fuera del plan sin auxiliares' : 'ninguno')]
   ];
   return L.filter(Boolean);
 }
-const RHEAD = ['Fecha', 'Tomas', 'Omit.', 'Supl.', 'Prot. an.', 'Agua', 'Aceite', 'Libres', 'Moder.', 'Sueño', 'Activ.', 'Fuera', 'Aux.'];
+const RHEAD = ['Fecha', 'Tomas', 'Omit.', 'Supl.', 'Prot. an.', 'Agua', 'Aceite', 'Libres', 'Moder.', 'Sueño', 'Activ.', 'Fuera', 'Aux.', 'kcal'];
 function dayCells(r){
   const k = fmtKeyShort(r.k);
   if (!r.d) return { cells:[k].concat(Array(RHEAD.length - 1).fill('–')), flags:[] };
@@ -1829,10 +2110,12 @@ function dayCells(r){
   const aniId = TOMA_IDS.find(id => d.tomas[id].animal);
   const ani = aniId ? animalShort(aniId, d.tomas[aniId].animal) + (aniId === 'cena' ? ' (C)' : '') : '–';
   const sOut = d.sueno != null && (d.sueno < 6.5 || d.sueno > 8);
-  const ac = auxBy(d, 'card'), am = auxBy(d, 'mct'), auxTxt = (ac || am) ? 'C' + ac + ' M' + am : '–';
+  const ac = auxBy(d, 'card'), am = auxBy(d, 'mct'), lc = lipoCaps(d), auxTxt = [lc ? 'L' + lc : '', (ac || am) ? 'C' + ac + ' M' + am : ''].filter(Boolean).join(' ') || '–';
+  const mode = auxModeFor(r.k), auxFlag = mode === 'lipo' ? (d.extras.some(x => x.almidon) && !lc) : (mode === 'card' ? (d.extras.length > 0 && !(ac || am)) : false);
+  const kc = dayKcal(d).total;
   return {
-    cells:[k, t + '/6', String(om), s + '/' + sk.length, ani, fmt1(d.agua / 1000) + ' L', fmtNum(d.aceite), fmtTazas(d.libres), fmtNum(d.restr) + ' g', d.sueno == null ? '–' : fmtNum(d.sueno) + ' h', d.actividad ? 'Sí' : 'No', String(d.extras.length), auxTxt],
-    flags:[false, t < 6, om > 0, s < sk.length, false, d.agua < 2000, d.aceite < 2, ru.libresMax != null && d.libres > ru.libresMax, d.restr > ru.restrMax, sOut, !d.actividad, d.extras.length > 0, d.extras.length > 0 && !(ac || am)]
+    cells:[k, t + '/6', String(om), s + '/' + sk.length, ani, fmt1(d.agua / 1000) + ' L', fmtNum(d.aceite), fmtTazas(d.libres), fmtNum(d.restr) + ' g', d.sueno == null ? '–' : fmtNum(d.sueno) + ' h', d.actividad ? 'Sí' : 'No', String(d.extras.length), auxTxt, fmtK(kc)],
+    flags:[false, t < 6, om > 0, s < sk.length, false, d.agua < 2000, d.aceite < 2, ru.libresMax != null && d.libres > ru.libresMax, d.restr > ru.restrMax, sOut, !d.actividad, d.extras.length > 0, auxFlag, !!(config.kcalMeta && kc > config.kcalMeta)]
   };
 }
 function reportHTML(R){
@@ -1840,10 +2123,10 @@ function reportHTML(R){
   let h = `<div class="card rhead"><div class="rh-name">${esc(pacienteName())}</div><div class="rh-sub">DAP · ${esc(faseText(R))} · ${esc(periodText(R.desde, R.hasta))}</div><div class="rh-sub">${plural(R.n, 'día', 'días')} con registro de ${R.dias}</div></div>`;
   h += `<div class="rsum">${summaryLines(R).map(([k, v]) => `<div class="rs"><span class="rs-k">${esc(k)}</span><span class="rs-v">${esc(v)}</span></div>`).join('')}</div>`;
   h += `<h3 class="sec">Por día</h3><div class="tablebox"><table class="rtable"><thead><tr>${RHEAD.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${R.rows.map(r => { const c = dayCells(r); return `<tr${r.d ? '' : ' class="is-empty"'}>${c.cells.map((v, i) => `<td${c.flags[i] ? ' class="flag"' : ''}>${esc(v)}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`;
-  h += `<p class="hint">En ámbar, lo que quedó fuera de la meta o del máximo de ese día. «(C)» en proteína animal: fue en la cena. Aux.: C = Cardispan, M = MCT; en ámbar si hubo algo fuera del plan sin auxiliares. Los promedios cuentan solo los días con registro.</p>`;
+  h += `<p class="hint">En ámbar, lo que quedó fuera de la meta o del máximo de ese día. «(C)» en proteína animal: fue en la cena. Aux.: L = cápsulas de Lipo H; C y M = Cardispan y MCT (receta anterior); en ámbar si comiste almidón sin Lipo H. kcal: estimado del día. Los promedios cuentan solo los días con registro.</p>`;
   if (R.animales.length) h += `<h3 class="sec">Proteína animal</h3><ul class="rows">${R.animales.map(a => `<li class="row"><span class="row-main"><span class="row-n">${esc(animalLabel(a.id, { tipo:a.tipo }))}</span><span class="row-d">${esc(fmtKeyShort(a.k))} · ${esc(a.nombre)}${a.hecho ? '' : ' · sin marcar como comida'}</span></span></li>`).join('')}</ul>`;
   if (R.omit.length) h += `<h3 class="sec">Sobres omitidos</h3><ul class="rows">${R.omit.map(x => `<li class="row"><span class="row-main"><span class="row-n">${esc(cap(omitDesc(x.o)))}</span><span class="row-d">${esc(fmtKeyShort(x.k))} · ${esc(x.nombre)} ${x.hora}${x.o.nota ? ' · ' + esc(x.o.nota) : ''}</span></span></li>`).join('')}</ul>`;
-  if (R.extras.length) h += `<h3 class="sec">Fuera del plan</h3><ul class="rows">${R.extras.map(x => `<li class="row"><span class="row-main"><span class="row-n">${esc(x.que)}${x.cuanto ? ' · ' + esc(x.cuanto) : ''}</span><span class="row-d">${esc(fmtKeyShort(x.k))}${x.hora ? ' · ' + x.hora : ''}${x.motivo ? ' · ' + esc(x.motivo) : ''}${x.nota ? ' · ' + esc(x.nota) : ''}</span></span></li>`).join('')}</ul>`;
+  if (R.extras.length) h += `<h3 class="sec">Fuera del plan</h3><ul class="rows">${R.extras.map(x => `<li class="row"><span class="row-main"><span class="row-n">${esc(x.que)}${x.cuanto ? ' · ' + esc(x.cuanto) : ''}${x.kcal ? ' · ~' + fmtK(x.kcal) + ' kcal' : ''}</span><span class="row-d">${esc(fmtKeyShort(x.k))}${x.hora ? ' · ' + x.hora : ''}${x.almidon ? ' · con almidón' : ''}${x.motivo ? ' · ' + esc(x.motivo) : ''}${x.nota ? ' · ' + esc(x.nota) : ''}</span></span></li>`).join('')}</ul>`;
   if (R.notas.length) h += `<h3 class="sec">Notas del día</h3><ul class="rows">${R.notas.map(x => `<li class="row"><span class="row-main"><span class="row-n">${esc(fmtKeyShort(x.k))}</span><span class="row-d">${esc(x.nota)}</span></span></li>`).join('')}</ul>`;
   return h;
 }
@@ -1853,11 +2136,11 @@ function reportText(R){
   const conDatos = R.rows.filter(r => r.d);
   if (conDatos.length){
     L.push('', '*Por día*');
-    conDatos.forEach(r => { const d = r.d, c = dayCells(r).cells, om = Number(c[2]); L.push('• ' + c[0] + ': ' + c[1] + ' tomas' + (om ? ' (' + plural(om, 'sobre omitido', 'sobres omitidos') + ')' : '') + (c[4] !== '–' ? ', prot. animal ' + c[4] : '') + ', ' + c[3] + ' supl., agua ' + c[5] + ', aceite ' + c[6] + ' cdas' + (d.sueno != null ? ', sueño ' + c[9] : '') + (d.actividad ? ', actividad' : '') + (c[12] !== '–' ? ', auxiliares ' + c[12] : '')); });
+    conDatos.forEach(r => { const d = r.d, c = dayCells(r).cells, om = Number(c[2]); L.push('• ' + c[0] + ': ' + c[1] + ' tomas' + (om ? ' (' + plural(om, 'sobre omitido', 'sobres omitidos') + ')' : '') + (c[4] !== '–' ? ', prot. animal ' + c[4] : '') + ', ' + c[3] + ' supl., agua ' + c[5] + ', aceite ' + c[6] + ' cdas' + (d.sueno != null ? ', sueño ' + c[9] : '') + (d.actividad ? ', actividad' : '') + (c[12] !== '–' ? ', auxiliares ' + c[12] : '') + ', ~' + c[13] + ' kcal'); });
   }
   if (R.animales.length){ L.push('', '*Proteína animal*'); R.animales.forEach(a => L.push('• ' + fmtKeyShort(a.k) + ', ' + a.nombre.toLowerCase() + ': ' + animalLabel(a.id, { tipo:a.tipo }))); }
   if (R.omit.length){ L.push('', '*Sobres omitidos*'); R.omit.forEach(x => L.push('• ' + fmtKeyShort(x.k) + ', ' + x.nombre + ' (' + x.hora + '): ' + omitDesc(x.o) + (x.o.nota ? ' · ' + x.o.nota : ''))); }
-  if (R.extras.length){ L.push('', '*Fuera del plan*'); R.extras.forEach(x => L.push('• ' + fmtKeyShort(x.k) + (x.hora ? ' ' + x.hora : '') + ': ' + x.que + (x.cuanto ? ' (' + x.cuanto + ')' : '') + (x.motivo ? ' · ' + x.motivo : '') + (x.nota ? ' · ' + x.nota : ''))); }
+  if (R.extras.length){ L.push('', '*Fuera del plan*'); R.extras.forEach(x => L.push('• ' + fmtKeyShort(x.k) + (x.hora ? ' ' + x.hora : '') + ': ' + x.que + (x.cuanto ? ' (' + x.cuanto + ')' : '') + (x.kcal ? ', ~' + fmtK(x.kcal) + ' kcal' : '') + (x.almidon ? ', con almidón' : '') + (x.motivo ? ' · ' + x.motivo : '') + (x.nota ? ' · ' + x.nota : ''))); }
   if (R.notas.length){ L.push('', '*Notas*'); R.notas.forEach(x => L.push('• ' + fmtKeyShort(x.k) + ': ' + x.nota)); }
   return L.join('\n');
 }
@@ -1892,7 +2175,7 @@ function buildPDF(jsPDF, R, paciente, inicio){
   });
 
   section('Detalle por día');
-  const widths = [60, 34, 32, 34, 44, 38, 36, 36, 38, 36, 34, 32, 40], total = widths.reduce((a, b) => a + b, 0), xs = [];
+  const widths = [54, 30, 28, 30, 56, 34, 32, 32, 38, 32, 30, 28, 34, 38], total = widths.reduce((a, b) => a + b, 0), xs = [];
   let x = M; widths.forEach(w => { xs.push(x); x += w * CW / total; });
   const rowH = 17;
   const header = () => { doc.setFillColor(SUNK[0], SUNK[1], SUNK[2]); doc.rect(M, y - 12, CW, rowH, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); col(INK); RHEAD.forEach((hd, i) => doc.text(T(hd), xs[i] + 4, y)); y += rowH; };
@@ -1906,7 +2189,7 @@ function buildPDF(jsPDF, R, paciente, inicio){
     y += rowH;
   });
   ensure(16); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); col(INK2);
-  { const nl = doc.splitTextToSize(T('En color, lo que quedó fuera de la meta o del máximo de ese día. "(C)" en proteína animal: fue en la cena. Aux.: C = Cardispan, M = MCT; en color si hubo algo fuera del plan sin auxiliares. Los promedios cuentan solo los días con registro.'), CW); ensure(11 * nl.length + 4); doc.text(nl, M, y + 2); y += 11 * nl.length + 4; }
+  { const nl = doc.splitTextToSize(T('En color, lo que quedó fuera de la meta o del máximo de ese día. "(C)" en proteína animal: fue en la cena. Aux.: L = cápsulas de Lipo H; C y M = Cardispan y MCT (receta anterior); en color si comiste almidón sin Lipo H. kcal: estimado del día. Los promedios cuentan solo los días con registro.'), CW); ensure(11 * nl.length + 4); doc.text(nl, M, y + 2); y += 11 * nl.length + 4; }
 
   const listBlock = (title, items, head, body) => {
     if (!items.length) return;
@@ -1921,7 +2204,7 @@ function buildPDF(jsPDF, R, paciente, inicio){
   };
   listBlock('Proteína animal', R.animales, a => fmtKeyShort(a.k) + ', ' + a.nombre.toLowerCase(), a => animalLabel(a.id, { tipo:a.tipo }) + (a.hecho ? '' : ' (sin marcar como comida)'));
   listBlock('Sobres omitidos', R.omit, x => fmtKeyShort(x.k) + ', ' + x.hora, x => x.nombre + ': ' + omitDesc(x.o) + (x.o.nota ? '. ' + x.o.nota : ''));
-  listBlock('Fuera del plan', R.extras, e => fmtKeyShort(e.k) + (e.hora ? ', ' + e.hora : ''), e => e.que + (e.cuanto ? ' (' + e.cuanto + ')' : '') + (e.motivo ? '. Motivo: ' + e.motivo : '') + (e.nota ? '. ' + e.nota : ''));
+  listBlock('Fuera del plan', R.extras, e => fmtKeyShort(e.k) + (e.hora ? ', ' + e.hora : ''), e => e.que + (e.cuanto ? ' (' + e.cuanto + ')' : '') + (e.kcal ? ', ~' + fmtK(e.kcal) + ' kcal' : '') + (e.almidon ? ', con almidón' : '') + (e.motivo ? '. Motivo: ' + e.motivo : '') + (e.nota ? '. ' + e.nota : ''));
   listBlock('Notas del día', R.notas, n => fmtKeyShort(n.k), n => n.nota);
 
   const pages = doc.getNumberOfPages();
@@ -1994,6 +2277,9 @@ function renderPlan(force){
   fill('#inicio', config.inicio || ''); const ini = $('#inicio'); if (ini) ini.max = todayKey();
   fill('#fase2', config.fase2Desde || '');
   fill('#paciente', config.paciente);
+  fill('#kcal-prod', config.kcalProducto);
+  fill('#kcal-meta', config.kcalMeta || '');
+  renderIA();
   fill('#hidro-inicio', config.hidroferol.inicio || '');
   const note = $('#inicio-note'); if (note) note.textContent = config.inicio ? 'Hoy es tu día ' + dayNumber(todayKey()) + '. Si llenas días anteriores, se ajusta sola.' : 'Se guarda sola el primer día que marques algo.';
   const t = todayKey(), s = hidroSchedule(), next = s.find(x => !x.hecha), done = s.filter(x => x.hecha).length;
@@ -2072,7 +2358,7 @@ function showTab(tab, scroll){
   if (scroll !== false) window.scrollTo(0, 0);
 }
 let toastTimer = null;
-function toast(msg){ const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 2600); }
+function toast(msg, ms){ const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, ms || Math.min(6500, 1800 + String(msg).length * 45)); }
 function copyWA(){
   const fallback = () => { const n = document.querySelector('.view:not([hidden]) .doc-num'); if (n){ const r = document.createRange(); r.selectNodeContents(n); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } toast('Número seleccionado: cópialo desde ahí'); };
   try { navigator.clipboard.writeText('5540556557').then(() => toast('Número copiado'), fallback); } catch (e) { fallback(); }
@@ -2172,6 +2458,10 @@ function act(a, el){
       renderReport(); break;
     }
     case 'r-pdf': doPDF(el); break;
+    case 'lipo': { const n = Number(el.dataset.v); if (!day.aux[id] || !(n >= 1 && n <= 3)) break; day.aux[id].lipo = day.aux[id].lipo === n ? 0 : n; changed(); break; }
+    case 'x-almidon': xAlmidon = !xAlmidon; renderAlmidon(); break;
+    case 'ia-save': iaSaveKey(el); break;
+    case 'ia-clear': iaSave({ key:'', model: iaCfg().model }); renderIA(); iaNote('Clave borrada de este teléfono.'); break;
     case 'aux': { const k = el.dataset.k; if (!day.aux[id] || AUX_KEYS.indexOf(k) < 0) break; day.aux[id][k] = !day.aux[id][k]; changed(); break; }
     case 'bk-export': exportBackup(el); break;
     case 'r-copy': doCopyReport(); break;
@@ -2199,6 +2489,9 @@ function wire(){
     if (t.id === 'inicio' && isKey(t.value)){ config.inicio = t.value > todayKey() ? todayKey() : t.value; saveConfig(); renderAll(); renderPlan(true); }
     if (t.id === 'fase2' && isKey(t.value)){ config.fase2Desde = t.value; saveConfig(); lastReport = null; rDesde = ''; renderAll(); renderPlan(true); }
     if (t.id === 'hidro-inicio' && isKey(t.value)){ setHidroInicio(t.value); renderAll(); renderPlan(true); }
+    if (t.id === 'kcal-prod'){ const v = posInt(t.value, 400); config.kcalProducto = v && v >= 40 ? v : 90; saveConfig(); renderAll(); renderPlan(true); }
+    if (t.id === 'kcal-meta'){ const v = posInt(t.value, 5000); config.kcalMeta = v && v >= 800 ? v : null; saveConfig(); renderAll(); renderPlan(true); }
+    if (t.id === 'foto-file'){ const f = t.files && t.files[0]; t.value = ''; onFoto(f); }
     if (t.id === 'paciente'){ config.paciente = str(t.value, 80) || DEFAULT_PACIENTE; saveConfig(); renderPlan(true); }
     if (t.id === 'bk-file'){ const f = t.files && t.files[0]; t.value = ''; importBackup(f); }
     if (t.id === 'r-desde' || t.id === 'r-hasta'){
@@ -2213,7 +2506,8 @@ function wire(){
   $('#skip-sheet').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT'){ e.preventDefault(); saveSkip(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#skip-sheet').hidden) closeSkip(); });
   window.addEventListener('scroll', () => { $('#top').classList.toggle('is-scrolled', window.scrollY > 4); }, { passive:true });
-  window.addEventListener('online', () => { retryPending(); if (!saveTimer && anyDirty()) flushDay(); });
+  window.addEventListener('online', () => { retryPending(); if (!saveTimer && anyDirty()) flushDay(); processCola(); });
+  window.addEventListener('offline', () => { renderExtras(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 }
 function tick(){
@@ -2221,6 +2515,7 @@ function tick(){
   if (t !== lastToday){ const wasToday = viewKey === lastToday; lastToday = t; if (wasToday) goToDay(t); }
   renderAll();
   retryPending();
+  processCola();
 }
 async function connect(){
   const C = (window.claude && typeof window.claude.use === 'function') ? window.claude : null;
@@ -2262,9 +2557,11 @@ function start(){
   loadCache();
   const hash = (location.hash || '').replace('#', '');
   showTab(TABS.indexOf(hash) >= 0 ? hash : 'hoy', false);
+  if (CAN_PHOTO){ $('#ia-card').hidden = false; }
   renderAll(); syncNotaInput(true);
   setInterval(tick, 30000);
   connect();
+  processCola();
 }
 start();
 })();
